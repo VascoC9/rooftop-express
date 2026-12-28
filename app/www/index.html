@@ -29,6 +29,7 @@ button,select{font:700 17px/1.1 var(--body);color:inherit;border:0;cursor:pointe
 /* app: o jogo fica abaixo da câmara e do relógio */
 body{position:fixed;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:0;height:auto;transform:translateZ(0)}
 .ov{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#mad{min-height:60px;padding:8px 24px;line-height:1.15}#mad small{display:flex;align-items:center;justify-content:center;gap:4px;font:700 15px/1.2 var(--body)}#mad svg{width:16px;height:16px}#mad:not([hidden])+.go{margin-top:14px}
 </style>
 <script>
 /* app: vibração do próprio telemóvel */
@@ -136,7 +137,7 @@ Object.defineProperty(navigator,'vibrate',{configurable:true,value:n=>{if(Array.
 <section id="msg" class="ov" hidden role="dialog" aria-labelledby="mt">
   <button class="gear" id="pgear" hidden><svg viewBox="0 0 24 24"><path d="M10.300 2.500h3.400l.6 2.700 1.900.8 2.400-1.500 2.400 2.400-1.500 2.400.8 1.900 2.700.6v3.400l-2.700.6-.8 1.900 1.500 2.400-2.400 2.400-2.400-1.500-1.900.8-.6 2.700h-3.400l-.6-2.700-1.900-.8-2.400 1.500L3 20.100l1.500-2.400-.8-1.900L1 15.200v-3.400l2.700-.6.8-1.900L3 6.900l2.400-2.400L7.800 6l1.900-.8z" transform="translate(1 -.5) scale(.93)"/><circle cx="12" cy="12" r="3.300"/></svg></button>
   <div id="stars"></div><canvas id="demo" width="840" height="390" hidden></canvas><h2 id="mt"></h2><p id="mp2" hidden></p><p id="mp"></p><p id="mp3" hidden></p>
-  <button class="go" id="mgo"></button><button class="alt" id="malt"></button><button class="alt" id="mmenu" style="margin-top:0"></button>
+  <button class="go y" id="mad" hidden></button><button class="go" id="mgo"></button><button class="alt" id="malt"></button><button class="alt" id="mmenu" style="margin-top:0"></button>
 </section>
 
 <section id="case" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="kn"><button id="kx" aria-label="×">×</button><canvas id="v3"></canvas><h2 id="kn"></h2><p id="kd"></p><p id="kw"></p><p id="kh"></p></section>
@@ -1083,6 +1084,40 @@ function size(){S.rv=[];AIR=[];prev=null;CW=cv.clientWidth;CH=cv.clientHeight;co
   for(const f of[...S.fl,...S.sky,...[S.gf,S.gf2].filter(Boolean)]){f.x*=W/ow;f.y*=H/oh;for(const q of f.p||[]){q.x*=W/ow;q.y*=H/oh}}build()}
 function boot(d){if(d?.S?.wd&&'vx' in d.S.wd){S={...fresh(),...d.S};W=d.W;H=d.H}sel=first(C());size();
   {const c=$('gi').getContext('2d');c.scale(3,3);box(c,11,13,1)}show(S.mode==='play'?'pause':S.mode);addEventListener('resize',refit);addEventListener('orientationchange',refit);if(self.ResizeObserver)new ResizeObserver(refit).observe(cv);award();requestAnimationFrame(frame);BOARD.back();document.fonts?.ready.then(()=>build())}
+/* app: anúncios. Um a cada 3 jogos, nunca nos primeiros 10 níveis, e um vídeo opcional para continuar */
+const ADS=(()=>{
+  /* códigos de teste da Google: trocar pelos do Vasco antes de publicar */
+  const FULL='ca-app-pub-3940256099942544/4411468910',GIFT='ca-app-pub-3940256099942544/1712485313',EVERY=3,CALM=10;
+  const TX={en:['Watch a video and carry on','Carry on with 1 life'],pt:['Ver um vídeo e continuar','Continuar com 1 vida'],es:['Ver un vídeo y continuar','Continuar con 1 vida'],fr:['Voir une vidéo et continuer','Continuer avec 1 vie'],ko:['동영상 보고 이어하기','목숨 1개로 이어하기'],ja:['動画を見て続ける','ライフ1で続ける'],zh:['看视频继续玩','用1条命继续']};
+  const C_=self.Capacitor,on=!!C_?.nativePromise,call=(m,o={})=>C_.nativePromise('AdMob',m,o),hear=(e,f)=>C_.nativeCallback('AdMob','addListener',{eventName:e},f);
+  const paid=()=>!!M.paid,ready={full:false,gift:false};let allowed=false,busy=false,won=false,end=null;
+  const load=async k=>{if(!allowed||paid()&&k==='full'||ready[k])return;try{await call(k==='full'?'prepareInterstitial':'prepareRewardVideoAd',{adId:k==='full'?FULL:GIFT});ready[k]=true;if(k==='gift')offer()}catch{setTimeout(()=>load(k),60000)}};
+  const done=()=>{const f=end;end=null;busy=false;ac?.resume?.();f?.()};
+  /* mostra e só devolve o jogo quando o anúncio fecha */
+  const play=(k,f)=>{busy=true;won=false;ready[k]=false;end=()=>{f(won);load(k)};ac?.suspend?.();call(k==='full'?'showInterstitial':'showRewardVideoAd').catch(()=>{if(end)done()})};
+  async function start(){if(!on||paid())return;try{
+    for(const e of['interstitialAdDismissed','interstitialAdFailedToShow','onRewardedVideoAdDismissed','onRewardedVideoAdFailedToShow'])hear(e,()=>{if(end)done()});
+    hear('onRewardedVideoAdReward',()=>won=true);
+    let c=await call('requestConsentInfo');if(c.isConsentFormAvailable&&c.status==='REQUIRED')c=await call('showConsentForm');if(!c.canRequestAds)return;
+    await call('initialize',{maxAdContentRating:'General'});allowed=true;load('full');load('gift')}catch{setTimeout(start,60000)}}
+  /* continuar: uma vez por jogo; quem pagou não vê vídeo */
+  const can=()=>on&&S.mode==='over'&&!S.tut&&!S.back&&(paid()||ready.gift);
+  function offer(){const b=$('mad');b.hidden=!can();if(!b.hidden)b.innerHTML=`<span>${(TX[M.lang]||TX.en)[paid()?1:0]}</span><small>+1 ${HEART}</small>`}
+  function again(){S.back=true;S.lives=1;S.fl=[];S.wait=1;fx=[];hud();show('play')}
+  $('mad').onclick=()=>{if(busy||!can())return;wake();if(paid()){again();return}play('gift',ok=>{if(ok&&S.mode==='over')again();else offer()})};
+  /* entre jogos */
+  let n=0;const count=()=>{if(!S.tut&&!(S.lvl&&S.lvl<=CALM))n++};
+  const between=(l,f)=>{if(busy)return;if(!on||paid()||n<EVERY||(l&&l<=CALM)||!ready.full){f();return}n=0;play('full',f)};
+  /* a pontuação fica guardada e só segue quando se sai do ecrã final, para contar o jogo inteiro */
+  const send=BOARD.post;BOARD.post=()=>{if(can()&&!S.lvl&&!S.skip&&!S.sent&&S.score){const m=S.may?'may':'tour';if(!(M.out?.[m]?.p>=S.score&&!M.out[m].o))(M.out??={})[m]={p:S.score,s:Math.ceil(S.T)};keep()}else send()};
+  const leave=()=>{if(S.mode==='over'&&!S.lvl&&!S.tut)send()};
+  return{start,offer,count,between,leave,get busy(){return busy}}})();
+{const s0=show,b0=begin,m0=mayhem,h0=menu;
+show=m=>{const was=S.mode;s0(m);if((m==='over'||m==='won')&&was==='play')ADS.count();ADS.offer()};
+begin=(l,...a)=>{ADS.leave();ADS.between(l,()=>b0(l,...a))};
+mayhem=()=>{ADS.leave();ADS.between(0,m0)};
+menu=()=>{if(ADS.busy)return;ADS.leave();h0()}}
+ADS.start();
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({S,W,H}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>

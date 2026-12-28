@@ -1,0 +1,1 @@
+{lisboa:-.17,london:1.4,paris:.55,barcelona:.55,venice:.17}

@@ -16,11 +16,13 @@ const V='rx-%s',F=['./'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^(liu|rx)-/.test(x)&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||/\\.(png|webmanifest)$/.test(new URL(e.request.url).pathname))return; // ícones: sempre direto do site
+  if(e.request.mode==='navigate'&&!/^\\/(index\\.html)?$/.test(new URL(e.request.url).pathname))return; // outras páginas (privacidade): não se misturam com o jogo guardado
   if(e.request.mode==='navigate')e.respondWith(fetch(e.request).then(r=>{if(r.ok){const q=r.clone();e.waitUntil(caches.open(V).then(c=>c.put('./',q)))}return r}).catch(()=>caches.match('./')));
   else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
 """%v)
 from PIL import Image
 ICON='icon-natal.png' # trocar para 'icon.png' depois de 6 de janeiro
 for f,z in(('apple-touch-icon.png',180),('apple-touch-icon-precomposed.png',180),('icon-192.png',192),('icon-512.png',512)):Image.open(ICON).convert('RGB').resize((z,z),3).save(d+'/'+f)
+shutil.copy('privacidade.html',d+'/privacidade.html'); open(d+'/app-ads.txt','w').write('google.com, pub-1489921809971325, DIRECT, f08c47fec0942fa0\n')
 if os.path.exists('Rooftop-Express.zip'):os.remove('Rooftop-Express.zip')
 shutil.make_archive('Rooftop-Express','zip','.',d)

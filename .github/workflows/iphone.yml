@@ -30,11 +30,11 @@ jobs:
           xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
           foto(){ xcrun simctl io "$ID" screenshot $1.png; sips -Z 1300 -s format jpeg -s formatOptions 75 $1.png --out $1.jpg >/dev/null; echo "FOTO-INICIO $1"; base64 -b 200 -i $1.jpg; echo "FOTO-FIM"; }
           APP=com.vascocanica.rooftopexpress
-          (xcrun simctl launch --console-pty "$ID" $APP "js:document.querySelector('#rank').click();document.querySelector('#bw').click();1" "js:Capacitor.nativePromise('Entrar','chave').then(r=>document.title=Object.keys(r).join()+r.resumo.length);document.querySelector('#gz').innerText" "js:document.title" "js:document.querySelector('#gz').scrollIntoView();document.querySelector('[data-w=google]').click();1" > consola.log 2>&1 &)
-          sleep 22; foto jogador; sleep 16; foto google
+          (xcrun simctl launch --console-pty "$ID" $APP "js:ADS_.try_()" "js:localStorage.geo=4;ADS_.try_()" > consola.log 2>&1 &)
+          sleep 50; foto consentimento
           xcrun simctl terminate "$ID" $APP; sleep 5
-          (xcrun simctl launch --console-pty "$ID" $APP "js:1" "js:1" "js:ADS_.try_()" > consola2.log 2>&1 &)
-          sleep 40; foto anuncio
+          (xcrun simctl launch --console-pty "$ID" $APP "js:1" "js:1" "js:1" "js:1" "js:ADS_.try_()" > consola2.log 2>&1 &)
+          sleep 45; foto anuncio
           grep -h VERIFICA consola.log consola2.log || true
           tail -n 25 consola2.log | cut -c1-300; ls ~/Library/Logs/DiagnosticReports | grep -i app || true
       - uses: actions/upload-artifact@v4

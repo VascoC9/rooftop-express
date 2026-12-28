@@ -2,14 +2,14 @@ from playwright.sync_api import sync_playwright as P
 import json
 F="""self.LOG=[];self.L={};self.AUTO=true;self.REWARD=true;
 self.Capacitor={nativeCallback:(p,m,o,f)=>{if(m==='addListener')L[o.eventName]=f},nativePromise:async(p,m,o)=>{if(p!=='AdMob')return;LOG.push(m);
-if(m==='requestConsentInfo')return{isConsentFormAvailable:false,status:'NOT_REQUIRED',canRequestAds:true};
+if(m==='requestConsentInfo')return{isConsentFormAvailable:true,status:self.OK_?'OBTAINED':'REQUIRED',canRequestAds:!!self.OK_,privacyOptionsRequirementStatus:'REQUIRED'};if(m==='showConsentForm'||m==='showPrivacyOptionsForm'){OK_=1;return{status:'OBTAINED',canRequestAds:true,privacyOptionsRequirementStatus:'REQUIRED'}}
 if(m==='showInterstitial')setTimeout(()=>L.interstitialAdDismissed({}),150);
 if(m==='showRewardVideoAd'){setTimeout(()=>{if(REWARD)L.onRewardedVideoAdReward({});setTimeout(()=>L.onRewardedVideoAdDismissed({}),50)},100);return new Promise(()=>{})}return{}}};"""
 with P() as p:
     b=p.chromium.launch(); h=open('www/index.html').read()
     for k,v in(('top','59px'),('bottom','34px'),('left','0px'),('right','0px')):h=h.replace(f'env(safe-area-inset-{k})',v)
     a='const hot=self.claude?.hot;'; assert h.count(a)==1
-    h=h.replace(a,"self.G=()=>({S,M});self.A={get begin(){return begin},get mayhem(){return mayhem},get show(){return show},get menu(){return menu}};"+a); open('tt.html','w').write(h)
+    h=h.replace(a,"self.G=()=>({S,M});self.A={get begin(){return begin},get mayhem(){return mayhem},get show(){return show},get menu(){return menu},set(){view='set';home()}};"+a); open('tt.html','w').write(h)
     x=b.new_context(viewport={'width':393,'height':852},locale='pt-PT',device_scale_factor=2); sent=[]
     def net(r):
         if 'submit' in r.request.url: sent.append(json.loads(r.request.post_data)['pts'])
@@ -32,6 +32,7 @@ with P() as p:
     g=new({**base,'paid':True}); ev(g,"A.begin(15)"); over(g); print('pagou:',g.inner_text('#mad'),n(g,'initialize')); g.click('#mad'); g.wait_for_timeout(100); print(ev(g,"G().S.mode"))
     for l in('en','es','fr','ko','ja','zh'):
         g=new({**base,'lang':l}); ev(g,"A.begin(15)"); over(g); g.wait_for_timeout(100); print(l,g.inner_text('#mad').replace('\n',' '),g.evaluate("document.querySelector('#mad').scrollWidth<=document.querySelector('#mad').clientWidth"))
+    g=new(base); g.click('#me_') if g.query_selector('#me_') else ev(g,"A.set()"); g.wait_for_timeout(200); print('definicoes:',g.inner_text('#pv').split('\n')); g.screenshot(path='pv.png'); g.click('#pa'); g.wait_for_timeout(100); print(ev(g,'LOG.slice(-6)'),ev(g,'ADS_.try_()'))
     b.close()
 from PIL import Image
 o=Image.new('RGB',(800,852));[o.paste(Image.open(f'r{i+1}.png').convert('RGB').resize((393,852)),(i*405,0)) for i in(0,1)];o.save('r.png')

@@ -1,5 +1,5 @@
 # faz a app de iPhone a partir do jogo oficial; não mexe em nada do Netlify
-import re,os,shutil,subprocess,plistlib,glob
+import re,json,os,shutil,subprocess,plistlib,glob
 from PIL import Image
 L='/home/claude/liu/'
 s=open(L+'rooftop-express/index.html').read()
@@ -21,6 +21,12 @@ body{position:fixed;top:env(safe-area-inset-top);left:env(safe-area-inset-left);
 Object.defineProperty(navigator,'vibrate',{configurable:true,value:n=>{if(Array.isArray(n))go('notification',{type:'WARNING'});else go('impact',{style:n>15?'MEDIUM':'LIGHT'});return true}})}
 </script>
 """+("</head>" if "</head>" in s else "<body>"))
+# login (só na app): Google numa janela do sistema, Apple com o botão nativo
+W=eval(open('login_txt.py').read())
+r("throw Object.assign(Error(j?.msg||j?.message||r.status),{status:r.status})","throw Object.assign(Error(j?.msg||j?.message||r.status),{status:r.status,code:j?.error_code})")
+s,n=re.subn(r"  const canGoogle=async.*?\n  async function back\(\)\{.*?\n(?=  function post\(\))",lambda m:open('login.js').read().replace('/*W*/',json.dumps(W,ensure_ascii=False)),s,flags=re.S); assert n==1
+s,n=re.subn(r"    if\(NET\)\{const z=\$\('gz'\);if\(M\.goo\).*?\n.*?\.catch\(\(\)=>\{\}\)\}\n","    if(NET)doors(why);\n",s,flags=re.S); assert n==1
+r('</style>\n<script>\n/* app: vib','#ci .go.w,#ci .go.k{width:100%;margin-top:10px;font:600 18px/1.2 -apple-system,system-ui,sans-serif}#ci .go.k{background:#000;color:#fff;box-shadow:0 0 0 1px #ffffff40}\n</style>\n<script>\n/* app: vib')
 # anúncios (só na app)
 r('<button class="go" id="mgo">','<button class="go y" id="mad" hidden></button><button class="go" id="mgo">')
 r('</style>\n<script>\n/* app: vib','#mad{min-height:60px;padding:8px 24px;line-height:1.15}#mad small{display:flex;align-items:center;justify-content:center;gap:4px;font:700 15px/1.2 var(--body)}#mad svg{width:16px;height:16px}#mad:not([hidden])+.go{margin-top:14px}\n</style>\n<script>\n/* app: vib')
@@ -31,7 +37,7 @@ subprocess.run(['npx','cap','sync','ios'],env=env,check=True,stdout=subprocess.D
 A='ios/App/App/'
 ic=Image.open(L+'icon-natal.png').convert('RGB'); ic.save(A+'Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')
 for f in glob.glob(A+'Assets.xcassets/Splash.imageset/*.png'): Image.new('RGB',(2732,2732),'#0a2a33').save(f)
-p=plistlib.load(open(A+'Info.plist','rb')); p['UIStatusBarStyle']='UIStatusBarStyleLightContent'; p['UIRequiredDeviceCapabilities']=['arm64']; p['CFBundleLocalizations']=['pt-PT','en','es','fr','ko','ja','zh-Hans']; p['ITSAppUsesNonExemptEncryption']=False; p['GADApplicationIdentifier']='ca-app-pub-3940256099942544~1458002511'  # código de teste da Google
+p=plistlib.load(open(A+'Info.plist','rb')); p['UIStatusBarStyle']='UIStatusBarStyleLightContent'; p['UIRequiredDeviceCapabilities']=['arm64']; p['CFBundleLocalizations']=['pt-PT','en','es','fr','ko','ja','zh-Hans']; p['ITSAppUsesNonExemptEncryption']=False; p['UISupportedInterfaceOrientations']=['UIInterfaceOrientationPortrait']; p['GADApplicationIdentifier']='ca-app-pub-3940256099942544~1458002511'  # código de teste da Google
 plistlib.dump(p,open(A+'Info.plist','wb'))
 # pasta para o Mac: só o que o Xcode precisa
 D='out/Rooftop-Express-iPhone'; shutil.rmtree('out',ignore_errors=True); os.makedirs(D+'/node_modules/@capacitor')

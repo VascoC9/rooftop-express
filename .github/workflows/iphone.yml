@@ -28,10 +28,14 @@ jobs:
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
           xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$ID" com.vascocanica.rooftopexpress
-          sleep 20; xcrun simctl io "$ID" screenshot ecra.png
-          sips -Z 900 -s format jpeg -s formatOptions 60 ecra.png --out ecra.jpg >/dev/null
-          echo "FOTO-INICIO"; base64 -b 200 -i ecra.jpg; echo "FOTO-FIM"
+          foto(){ xcrun simctl io "$ID" screenshot $1.png; sips -Z 1300 -s format jpeg -s formatOptions 75 $1.png --out $1.jpg >/dev/null; echo "FOTO-INICIO $1"; base64 -b 200 -i $1.jpg; echo "FOTO-FIM"; }
+          APP=com.vascocanica.rooftopexpress
+          (xcrun simctl launch --console-pty "$ID" $APP "js:document.querySelector('#rank').click();document.querySelector('#bw').click();1" "js:Capacitor.nativePromise('Entrar','chave').then(r=>document.title=Object.keys(r).join()+r.resumo.length);document.querySelector('#gz').innerText" "js:document.title" "js:document.querySelector('#gz').scrollIntoView();document.querySelector('[data-w=google]').click();1" > consola.log 2>&1 &)
+          sleep 22; foto jogador; sleep 16; foto google
+          xcrun simctl terminate "$ID" $APP
+          (xcrun simctl launch --console-pty "$ID" $APP "js:1" "js:1" "js:ADS_.try_()" > consola2.log 2>&1 &)
+          sleep 40; foto anuncio
+          grep -h VERIFICA consola.log consola2.log || true
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'resultado-${{ matrix.maquina }}', path: "app/ecra.png\napp/build.log", if-no-files-found: ignore, retention-days: 14 }
+        with: { name: 'resultado-${{ matrix.maquina }}', path: "app/*.png\napp/*.log", if-no-files-found: ignore, retention-days: 14 }

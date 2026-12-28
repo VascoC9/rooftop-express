@@ -29,6 +29,7 @@ button,select{font:700 17px/1.1 var(--body);color:inherit;border:0;cursor:pointe
 /* app: o jogo fica abaixo da câmara e do relógio */
 body{position:fixed;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:0;height:auto;transform:translateZ(0)}
 .ov{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#ci .go.w,#ci .go.k{width:100%;margin-top:10px;font:600 18px/1.2 -apple-system,system-ui,sans-serif}#ci .go.k{background:#000;color:#fff;box-shadow:0 0 0 1px #ffffff40}
 #mad{min-height:60px;padding:8px 24px;line-height:1.15}#mad small{display:flex;align-items:center;justify-content:center;gap:4px;font:700 15px/1.2 var(--body)}#mad svg{width:16px;height:16px}#mad:not([hidden])+.go{margin-top:14px}
 </style>
 <script>
@@ -830,7 +831,7 @@ const BOARD=(()=>{let kind='tour',who='friends',per='week',seq=0;const memo={};c
   const flag=c=>String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt())),loc=()=>M.lang==='pt'?'pt-PT':M.lang,land_=c=>{try{return new Intl.DisplayNames([loc()],{type:'region'}).of(c)}catch{return c}},safe=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),nf=n=>n.toLocaleString(loc());
   const HUE=['#ff8a70','#ffd45c','#2fe0a2','#8fd8ff','#c9a6ff','#ffb35c'],hue=n=>HUE[[...n].reduce((a,c)=>a+c.codePointAt(),0)%6],me=()=>M.pl??={nick:'',cc:'PT',fr:0},monday=()=>{const d=new Date;d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)};
   /* ---------- servidor ---------- */
-  const web=async(path,body,tok)=>{const r=await fetch(NET+path,{method:body?'POST':'GET',headers:{apikey:NKEY,'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign(Error(j?.msg||j?.message||r.status),{status:r.status});return j};
+  const web=async(path,body,tok)=>{const r=await fetch(NET+path,{method:body?'POST':'GET',headers:{apikey:NKEY,'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw Object.assign(Error(j?.msg||j?.message||r.status),{status:r.status,code:j?.error_code});return j};
   const hold=j=>{if(!j?.access_token)throw Error('sem sessão');M.ses={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000};if(j.user)M.goo=j.user.is_anonymous===false;keep();return M.ses.a};let wait_;
   const token=make=>wait_??=(async()=>{try{await null;if(M.ses){if(M.ses.x>Date.now())return M.ses.a;try{return hold(await web('/auth/v1/token?grant_type=refresh_token',{refresh_token:M.ses.r}))}catch(e){if(![400,401,403].includes(e.status))throw e;delete M.ses;delete M.goo;me().nick='';keep()}}return make?hold(await web('/auth/v1/signup',{data:{}})):null}finally{wait_=null}})();
   const rpc=async(f,a={},make)=>{const k=await token(make);return k?web('/rest/v1/rpc/'+f,a,k):null};
@@ -843,14 +844,23 @@ const BOARD=(()=>{let kind='tour',who='friends',per='week',seq=0;const memo={};c
   const soon=()=>{if(!NET||!M.goo)return;clearTimeout(late);late=setTimeout(()=>sync().catch(()=>{}),2500)};
   /* ---------- entrar com Google ---------- */
   const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),PK='rx-login';let google=null;
-  const canGoogle=async()=>self.Capacitor||location.protocol!=='https:'?false:google??=!!(await web('/auth/v1/settings'))?.external?.google;
-  async function enter(join){const v=b64(crypto.getRandomValues(new Uint8Array(48))),ch=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))),q=`provider=google&redirect_to=${encodeURIComponent(location.origin+location.pathname)}&code_challenge=${ch}&code_challenge_method=s256`,k=await token();
-    localStorage.setItem(PK,JSON.stringify({v,old:!join&&k&&!M.goo?M.ses:null}));location.href=join&&k?(await web('/auth/v1/user/identities/authorize?'+q+'&skip_http_redirect=true',null,k)).url:NET+'/auth/v1/authorize?'+q}
-  async function back(){if(!NET)return;const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),g=k=>q.get(k)||h.get(k);let p=null;try{p=JSON.parse(localStorage.getItem(PK)||'null')}catch{}
-    if(!g('code')&&!g('error')){if(M.goo)sync().then(()=>S.mode==='start'&&home()).catch(()=>{});return}history.replaceState(null,'',location.pathname);localStorage.removeItem(PK);if(!p)return;
-    view='top';home();const e=g('error_code')||'';if(g('error')){edit(e==='identity_already_exists'?'has':'gerr');return}
-    try{hold(await web('/auth/v1/token?grant_type=pkce',{auth_code:g('code'),code_verifier:p.v}));const u=me(),i=await rpc('me'),was=u.nick;if(p.old&&p.old.r!==M.ses.r)web('/rest/v1/rpc/delete_me',{},p.old.a).catch(()=>{});
-      u.nick=i?.nick||'';u.cc=i?.cc||u.cc;u.code=i?.code;await sync();if(i)for(const m of['tour','may'])if(M.rec[m])(M.out??={})[m]??={p:M.rec[m],s:0,o:1};keep();for(const k in memo)delete memo[k];home();if(!i){edit();$('ni').value=was}else bell(784)}catch{edit('gerr')}}
+  /* ---------- entrar com Google ou Apple, dentro da app ---------- */
+  const W_={"en": ["Saved to your account", "That account already has a player. This phone’s player will be replaced by it; your progress is combined.", "Continue with Apple"], "pt": ["Guardado na tua conta", "Essa conta já tem um jogador. O deste telemóvel é trocado por esse, e o progresso dos dois junta-se.", "Continuar com a Apple"], "es": ["Guardado en tu cuenta", "Esa cuenta ya tiene un jugador. Sustituirá al de este móvil y se unirá el progreso de ambos.", "Continuar con Apple"], "fr": ["Enregistré sur ton compte", "Ce compte a déjà un joueur. Il remplacera celui de ce téléphone et les progressions seront réunies.", "Continuer avec Apple"], "ko": ["계정에 저장됨", "이 계정에는 이미 플레이어가 있습니다. 이 휴대폰의 플레이어는 그 플레이어로 바뀌고 진행 상황은 합쳐집니다.", "Apple로 계속하기"], "ja": ["アカウントに保存済み", "このアカウントにはすでにプレイヤーがいます。この端末のプレイヤーと入れ替わり、進行状況は統合されます。", "Appleで続ける"], "zh": ["已保存到你的账号", "该账号已有玩家。它将替换此手机上的玩家，两边的进度会合并。", "通过Apple继续"]},w=i=>(W_[M.lang]||W_.en)[i],BACK='rooftopexpress://login',nat=(m,o={})=>self.Capacitor.nativePromise('Entrar',m,o);let ways=null;
+  const gone=e=>e?.code==='cancel';
+  /* depois de entrar: traz o jogador e junta o progresso */
+  async function landed(old){const u=me(),i=await rpc('me'),was=u.nick;if(old&&old.r!==M.ses.r)web('/rest/v1/rpc/delete_me',{},old.a).catch(()=>{});
+    u.nick=i?.nick||'';u.cc=i?.cc||u.cc;u.code=i?.code;await sync();if(i)for(const m of['tour','may'])if(M.rec[m])(M.out??={})[m]??={p:M.rec[m],s:0,o:1};keep();for(const k in memo)delete memo[k];home();if(!i){edit();$('ni').value=was}else{shut();bell(784)}}
+  async function enter(how,join){const k=await token(),link=!!(join&&k),old=!link&&k&&!M.goo?M.ses:null;try{const c=await nat('chave');
+      if(how==='apple'){const a=await nat('apple',{nonce:c.hex});hold(await web('/auth/v1/token?grant_type=id_token',{provider:'apple',id_token:a.token,nonce:c.segredo,...(link?{link_identity:true}:{})},link?k:null))}
+      else{const q=`provider=google&redirect_to=${encodeURIComponent(BACK)}&code_challenge=${c.resumo}&code_challenge_method=s256`,url=link?(await web('/auth/v1/user/identities/authorize?'+q+'&skip_http_redirect=true',null,k)).url:NET+'/auth/v1/authorize?'+q;
+        const u=new URL((await nat('janela',{url})).url),g=x=>u.searchParams.get(x)||new URLSearchParams(u.hash.slice(1)).get(x);if(!g('code'))throw{code:g('error_code')||'erro',status:400};hold(await web('/auth/v1/token?grant_type=pkce',{auth_code:g('code'),code_verifier:c.segredo}))}
+    }catch(e){if(gone(e))return;if(e?.code==='identity_already_exists'){edit('has:'+how);return}if(e?.status||e?.code){edit('gerr');return}throw e}
+    await landed(old)}
+  async function back(){if(NET&&M.goo)sync().then(()=>S.mode==='start'&&home()).catch(()=>{})}
+  function doors(why){const u=me(),z=$('gz');if(M.goo){z.innerHTML=`<p class="gk">✓ ${w(0)}</p><button class="alt" id="no">${t('gout')}</button>`;$('no').onclick=()=>busy($('no'),async()=>{await sync().catch(()=>{});delete M.ses;delete M.goo;delete M.out;M.pl={nick:'',cc:u.cc,fr:0};for(const k in memo)delete memo[k];keep();shut()});return}
+    (async()=>{ways??=(await web('/auth/v1/settings'))?.external;const has=String(why||'').startsWith('has:')?why.slice(4):'';if(!z.isConnected||!(ways?.google||ways?.apple))return;
+      const b=(k,c,x)=>ways[k]&&(!has||has===k)?`<button class="go ${c}" data-w="${k}">${has?t('gsw'):x}</button>`:'';
+      z.innerHTML=`<p class="gk">${has?w(1):t('googp')}</p>${b('apple','k','\uF8FF '+w(2))}${b('google','w',t('goog'))}`;for(const q of z.querySelectorAll('button'))q.onclick=()=>busy(q,()=>enter(q.dataset.w,!has&&!!u.nick))})().catch(()=>{})}
   function post(){soon();if(S.lvl||S.tut||S.skip||S.sent||!S.score)return;S.sent=true;const m=S.may?'may':'tour',w=monday();if(M.wk?.d!==w)M.wk={d:w};M.wk[m]=Math.max(M.wk[m]||0,S.score);
     if(NET&&!(M.out?.[m]?.p>=S.score&&!M.out[m].o))(M.out??={})[m]={p:S.score,s:Math.ceil(S.T)};keep();for(const k in memo)delete memo[k];flush().catch(()=>{})}
   /* ---------- jogadores inventados ---------- */
@@ -875,8 +885,7 @@ const BOARD=(()=>{let kind='tour',who='friends',per='week',seq=0;const memo={};c
   const idea=n=>{const b=[...n].slice(0,11).join('').trim();return b+(10+Math.floor(Math.random()*90))},WHY={taken:'taken',short:'nshort',chars:'nchars',blocked:'nblocked'};
   function edit(why){const u=me();open_(`<h2>${t('player')}</h2><p>${t('playerp')}</p><label>${t('nick')}<input id="ni" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" value="${safe(u.nick)}"></label><p class="er" id="fe" aria-live="polite"></p><label>${t('country')}<select id="nc">${CC.map(c=>[c,land_(c)]).sort((a,b)=>a[1].localeCompare(b[1],loc())).map(([c,n])=>`<option value="${c}"${c===u.cc?' selected':''}>${flag(c)} ${n}</option>`).join('')}</select></label><button class="go" id="nk">${t('save')}</button><button class="alt" id="nx">${t('close')}</button><div id="gz"></div>${u.nick?`<button class="alt" id="nd">${t('delp')}</button>`:''}`);
     $('ni').oninput=()=>$('fe').textContent='';if(why==='gerr')$('fe').textContent=t('gerr');
-    if(NET){const z=$('gz');if(M.goo){z.innerHTML=`<p class="gk">✓ ${t('googok')}</p><button class="alt" id="no">${t('gout')}</button>`;$('no').onclick=()=>busy($('no'),async()=>{await sync().catch(()=>{});delete M.ses;delete M.goo;delete M.out;M.pl={nick:'',cc:u.cc,fr:0};for(const k in memo)delete memo[k];keep();shut()})}
-      else canGoogle().then(y=>{if(!y||!z.isConnected)return;const has=why==='has';z.innerHTML=`<p class="gk">${t(has?'ghas':'googp')}</p><button class="go w" id="ng">${t(has?'gsw':'goog')}</button>`;$('ng').onclick=()=>busy($('ng'),()=>enter(!has&&!!u.nick))}).catch(()=>{})}
+    if(NET)doors(why);
     $('nk').onclick=()=>busy($('nk'),async()=>{const n=$('ni').value.trim().replace(/ +/g,' '),c=$('nc').value,fresh_=!u.nick;let r;if(NET)r=await rpc('set_player',{n,c},true);else r=key(n).length<2?'short':!/^[\p{L}\p{N} _.-]+$/u.test(n)?'chars':[...NAMES,...PALS].some(q=>key(q)===key(n))?'taken':'ok';
       if(r!=='ok'){$('fe').textContent=WHY[r]?t(WHY[r],idea(n)):t('net');$('ni').focus();return}
       u.nick=n;u.cc=c;for(const k in memo)delete memo[k];if(NET){if(fresh_)for(const m of['tour','may'])if(M.rec[m]&&!M.out?.[m])(M.out??={})[m]={p:M.rec[m],s:0,o:1};keep();u.code=(await rpc('me'))?.code}keep();shut();bell(784);bell(1047,.1)});
@@ -1111,13 +1120,13 @@ const ADS=(()=>{
   /* a pontuação fica guardada e só segue quando se sai do ecrã final, para contar o jogo inteiro */
   const send=BOARD.post;BOARD.post=()=>{if(can()&&!S.lvl&&!S.skip&&!S.sent&&S.score){const m=S.may?'may':'tour';if(!(M.out?.[m]?.p>=S.score&&!M.out[m].o))(M.out??={})[m]={p:S.score,s:Math.ceil(S.T)};keep()}else send()};
   const leave=()=>{if(S.mode==='over'&&!S.lvl&&!S.tut)send()};
-  return{start,offer,count,between,leave,get busy(){return busy}}})();
+  return{try_:()=>{if(allowed&&ready.full)play('full',()=>{});return JSON.stringify({allowed,...ready})},start,offer,count,between,leave,get busy(){return busy}}})();
 {const s0=show,b0=begin,m0=mayhem,h0=menu;
 show=m=>{const was=S.mode;s0(m);if((m==='over'||m==='won')&&was==='play')ADS.count();ADS.offer()};
 begin=(l,...a)=>{ADS.leave();ADS.between(l,()=>b0(l,...a))};
 mayhem=()=>{ADS.leave();ADS.between(0,m0)};
 menu=()=>{if(ADS.busy)return;ADS.leave();h0()}}
-ADS.start();
+ADS.start();self.ADS_=ADS;
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({S,W,H}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>

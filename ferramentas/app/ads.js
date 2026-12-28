@@ -25,10 +25,10 @@ const ADS=(()=>{
   /* a pontuação fica guardada e só segue quando se sai do ecrã final, para contar o jogo inteiro */
   const send=BOARD.post;BOARD.post=()=>{if(can()&&!S.lvl&&!S.skip&&!S.sent&&S.score){const m=S.may?'may':'tour';if(!(M.out?.[m]?.p>=S.score&&!M.out[m].o))(M.out??={})[m]={p:S.score,s:Math.ceil(S.T)};keep()}else send()};
   const leave=()=>{if(S.mode==='over'&&!S.lvl&&!S.tut)send()};
-  return{start,offer,count,between,leave,get busy(){return busy}}})();
+  return{try_:()=>{if(allowed&&ready.full)play('full',()=>{});return JSON.stringify({allowed,...ready})},start,offer,count,between,leave,get busy(){return busy}}})();
 {const s0=show,b0=begin,m0=mayhem,h0=menu;
 show=m=>{const was=S.mode;s0(m);if((m==='over'||m==='won')&&was==='play')ADS.count();ADS.offer()};
 begin=(l,...a)=>{ADS.leave();ADS.between(l,()=>b0(l,...a))};
 mayhem=()=>{ADS.leave();ADS.between(0,m0)};
 menu=()=>{if(ADS.busy)return;ADS.leave();h0()}}
-ADS.start();
+ADS.start();self.ADS_=ADS;

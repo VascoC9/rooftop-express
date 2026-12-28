@@ -8,7 +8,8 @@ concurrency: { group: iphone, cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   compilar:
-    runs-on: xcode-27
+    strategy: { fail-fast: false, matrix: { maquina: [xcode-27, macos-26] } }
+    runs-on: ${{ matrix.maquina }}
     timeout-minutes: 25
     defaults: { run: { working-directory: app } }
     steps:
@@ -31,4 +32,4 @@ jobs:
           sleep 20; xcrun simctl io "$ID" screenshot ecra.png
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: resultado, path: "app/ecra.png\napp/build.log", if-no-files-found: ignore, retention-days: 14 }
+        with: { name: 'resultado-${{ matrix.maquina }}', path: "app/ecra.png\napp/build.log", if-no-files-found: ignore, retention-days: 14 }

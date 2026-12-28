@@ -30,6 +30,8 @@ jobs:
           xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$ID" com.vascocanica.rooftopexpress
           sleep 20; xcrun simctl io "$ID" screenshot ecra.png
+          sips -Z 900 -s format jpeg -s formatOptions 60 ecra.png --out ecra.jpg >/dev/null
+          echo "FOTO-INICIO"; base64 -b 200 -i ecra.jpg; echo "FOTO-FIM"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'resultado-${{ matrix.maquina }}', path: "app/ecra.png\napp/build.log", if-no-files-found: ignore, retention-days: 14 }

@@ -37,7 +37,7 @@ subprocess.run(['npx','cap','sync','ios'],env=env,check=True,stdout=subprocess.D
 A='ios/App/App/'
 ic=Image.open(L+'icon-natal.png').convert('RGB'); ic.save(A+'Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')
 for f in glob.glob(A+'Assets.xcassets/Splash.imageset/*.png'): Image.new('RGB',(2732,2732),'#0a2a33').save(f)
-p=plistlib.load(open(A+'Info.plist','rb')); p['UIStatusBarStyle']='UIStatusBarStyleLightContent'; p['UIRequiredDeviceCapabilities']=['arm64']; p['CFBundleLocalizations']=['pt-PT','en','es','fr','ko','ja','zh-Hans']; p['ITSAppUsesNonExemptEncryption']=False; p['CFBundleName']='Rooftop Express'; p['UISupportedInterfaceOrientations']=['UIInterfaceOrientationPortrait']; p['GADApplicationIdentifier']='ca-app-pub-3940256099942544~1458002511'  # código de teste da Google
+p=plistlib.load(open(A+'Info.plist','rb')); p['UIStatusBarStyle']='UIStatusBarStyleLightContent'; p['UIRequiredDeviceCapabilities']=['arm64']; p['CFBundleLocalizations']=['pt-PT','en','es','fr','ko','ja','zh-Hans']; p['ITSAppUsesNonExemptEncryption']=False; p['CFBundleName']='Rooftop Express'; p['UISupportedInterfaceOrientations']=['UIInterfaceOrientationPortrait']; p['GADApplicationIdentifier']='ca-app-pub-1489921809971325~8503138400'
 plistlib.dump(p,open(A+'Info.plist','wb'))
 # pasta para o Mac: só o que o Xcode precisa
 D='out/Rooftop-Express-iPhone'; shutil.rmtree('out',ignore_errors=True); os.makedirs(D+'/node_modules/@capacitor')

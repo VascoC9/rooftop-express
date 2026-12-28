@@ -8,7 +8,7 @@ concurrency: { group: iphone, cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   compilar:
-    strategy: { fail-fast: false, matrix: { maquina: [xcode-27, macos-26] } }
+    strategy: { fail-fast: false, matrix: { maquina: [macos-26] } }
     runs-on: ${{ matrix.maquina }}
     timeout-minutes: 25
     defaults: { run: { working-directory: app } }

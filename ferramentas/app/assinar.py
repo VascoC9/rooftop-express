@@ -35,6 +35,7 @@ cert_id = prof_id = None
 kc = f('loja.keychain-db')
 try:
     b = [x for x in api('GET', f'/v1/bundleIds?filter[identifier]={BUNDLE}')['data'] if x['attributes']['identifier'] == BUNDLE][0]['id']
+    print('Apple ID da app:', [x['id'] for x in api('GET', f'/v1/apps?filter[bundleId]={BUNDLE}')['data']])
     k = rsa.generate_private_key(65537, 2048)
     csr = x509.CertificateSigningRequestBuilder().subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, 'Rooftop Express CI')])).sign(k, hashes.SHA256())
     c = api('POST', '/v1/certificates', {'data': {'type': 'certificates', 'attributes': {'certificateType': 'DISTRIBUTION', 'csrContent': csr.public_bytes(serialization.Encoding.PEM).decode()}}})['data']

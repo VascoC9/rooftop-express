@@ -365,7 +365,7 @@ const wave=(c,r,k,a,b)=>{for(let i=0;i<14;i++){c.fillStyle=k;c.fillRect(r()*W,H*
 const star=r=>{for(let i=0;i<W/6;i++)stars.push({x:r()*W,y:r()*H*.36,s:.6+r()*1.100,p:r()*6})};
 const palm=(c,X,Y,h)=>{line(c,`M${X} ${Y+40}Q${X+4} ${Y+10} ${X+2} ${Y-h+36}`,'#8a6238',5);for(let i=0;i<8;i++){const a=-Math.PI*(.02+i*.137),q=26;line(c,`M${X+2} ${Y-h+36}Q${X+2+Math.cos(a)*q*.7} ${Y-h+36+Math.sin(a)*q-6} ${X+2+Math.cos(a)*q} ${Y-h+44+Math.sin(a)*q*.6}`,i%2?'#3d8a55':'#2c6d44',4)}};
 const eiffel=u=>5+u**2.300*40; // meia largura da torre, do topo (0) à base (1)
-const TOP=.25,FOOT=.61,inTower=(x,y,m=7)=>{if(C().rule!=='tower')return false;const u=(y/H-TOP)/(FOOT-TOP);return u>-.03&&u<1&&Math.abs(x-W*.5)<eiffel(Math.max(0,u))+m};
+const TOP=.25,FOOT=.61,inTower=(x,y,m=7)=>{if(!on('tower'))return false;const u=(y/H-TOP)/(FOOT-TOP);return u>-.03&&u<1&&Math.abs(x-W*.5)<eiffel(Math.max(0,u))+m};
 
 /* se o traço atravessar a torre, a rota segue o contorno pelo lado mais curto */
 function detour(a,b){const X=W*.5,yt=H*TOP,yb=H*FOOT,edge=(s,y)=>({x:X+s*(eiffel(Math.max(0,Math.min(1,(y-yt)/(yb-yt))))+12),y}),sa=a.x<X?-1:1,sb=b.x<X?-1:1,cl=y=>Math.max(yt,Math.min(yb,y));
@@ -727,9 +727,10 @@ function hop(){for(const f of S.fl)ring(f.x,f.y,10,50,.8,[COL(f.k),'#fff3b0']);[
   prev=calm?null:city;fade=prev?1:0;build();hud();beatUp();if(S.st>(M.far||0)){M.far=S.st;keep()}if(M.seen[C().id])sign();else show('intro')}
 let signT;
 /* a cada 7 entregas entra mais uma regra; com cinco ativas, sai a mais antiga */
-function stir(first){const p=Object.keys(MIX).filter(k=>!S.mx.includes(k)&&k!==S.was),k=pick(Math.random,first?p.filter(k=>['gifts','siesta','smoke','ravens','swap'].includes(k)):p),n=fresh();
+const NOT=[['tower','cable']];
+function stir(first){const left=S.mx.length>=5?S.mx.slice(1):S.mx,p=Object.keys(MIX).filter(k=>!S.mx.includes(k)&&k!==S.was&&!NOT.some(b=>b.includes(k)&&b.some(x=>x!==k&&left.includes(x)))),k=pick(Math.random,first?p.filter(k=>['gifts','siesta','smoke','ravens','swap'].includes(k)):p),n=fresh();
   if(S.mx.length>=5)quit(S.mx.shift());const set={smoke:['sm'],ravens:['rt'],siesta:['si'],swap:['sw'],rush:['ru'],tide:['td'],combo:['co'],gifts:['gw2'],wind:['wd'],fog:['sky']}[k]||[];for(const q of set)S[q]=n[q];
-  if(k==='smoke')S.sm.t=2;if(k==='ravens')S.rt=3;if(k==='siesta')S.si.t=4;if(k==='swap')S.sw=5;if(k==='rush')S.ru=5;if(k==='tide')S.td.t=3;if(k==='wind')S.wd.t=1;if(k==='gifts'){S.gw2=2;S.gt=8;S.gu=[]}S.mx.push(k);if(!first)[0,2,4].forEach((n,i)=>bell(SCALE[n],.15+i*.12));
+  if(k==='smoke')S.sm.t=2;if(k==='ravens')S.rt=3;if(k==='siesta')S.si.t=4;if(k==='swap')S.sw=5;if(k==='rush')S.ru=5;if(k==='tide')S.td.t=3;if(k==='wind')S.wd.t=1;if(k==='gifts'){S.gw2=2;S.gt=8;S.gu=[]}S.mx.push(k);if(k==='tower')for(const f of S.fl){let a=f;const p=[];for(const q of f.p){if(inTower(q.x,q.y))continue;if(crosses(a,q))p.push(...detour(a,q));p.push(q);a=q}f.p=p}if(!first)[0,2,4].forEach((n,i)=>bell(SCALE[n],.15+i*.12));
   const e=$('ban');e.innerHTML=`<b>+ ${t(MIX[k])}</b><span>${t(k==='fog'?'mfog':k==='wind'?'mwind':'d'+MIX[k])}</span>`;e.hidden=false;clearTimeout(signT);signT=setTimeout(()=>e.hidden=true,3600)}
 function quit(k){S.was=k;const n=fresh();if(k==='siesta')S.si=n.si;if(k==='smoke')S.sm=n.sm;if(k==='swap')S.map=null;if(k==='wind')S.wd=n.wd;if(k==='fog')S.sky=[];if(k==='ravens')S.rv=[];if(k==='gifts')S.gu=[];if(k==='combo')S.co=[];if(k==='tide')S.td=n.td;if(k==='drift')tg[1].x=tg[1].x0;if(k==='pizza')for(const f of S.fl){delete f.hot;delete f.hot0}}
 function mayhem(){S=fresh();S.may=true;S.mode='play';S.pan=PAN.map(a=>pick(Math.random,a));while(S.pan[0]===S.pan[1]||S.pan[2]===S.pan[0])S.pan[0]=pick(Math.random,PAN[0]);view='may';fx=[];build();hud();if(!M.seen.mayhem)show('intro');else{show('play');stir(true)}}

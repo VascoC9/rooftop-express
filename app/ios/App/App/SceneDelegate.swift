@@ -47,7 +47,7 @@ class GameViewController: CAPBridgeViewController {
     #if DEBUG
     /// Só para as fotografias automáticas no GitHub: corre os passos dados no arranque.
     private func verifica() {
-        if ProcessInfo.processInfo.arguments.contains("deitar") {
+        if #available(iOS 16.0, *), ProcessInfo.processInfo.arguments.contains("deitar") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 45) { [weak self] in
                 self?.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { print("VERIFICA rodar", $0) }
             }

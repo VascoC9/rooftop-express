@@ -42,6 +42,10 @@ function special(dt,R){
     i=s.index("  gifts(){F(n[2],60,64,1.200);"); j=s.index("\n",i); L=s[i:j]; assert L.endswith("}},") or L.endswith("},")
     s=s[:i]+L[:-2]+"F('seagull',150,104,1.050);rr(c,158,97.500,11,5.500,2.500,'#1c2430');aro(150,104,'#ff8a70',21);line(c,'M176 96L190 82','#ff8a70',3)},"+s[j:]
     r("['#2fe0a2',64,'boat',1.200]","['#ffd45c',64,'tram',1.200]")
+    # Caos: a torre de Paris passa a travar os objetos; nunca com o teleférico de Barcelona
+    r("if(C().rule!=='tower')return false;const u=","if(!on('tower'))return false;const u=")
+    r("function stir(first){const p=Object.keys(MIX).filter(k=>!S.mx.includes(k)&&k!==S.was),","const NOT=[['tower','cable']];\nfunction stir(first){const left=S.mx.length>=5?S.mx.slice(1):S.mx,p=Object.keys(MIX).filter(k=>!S.mx.includes(k)&&k!==S.was&&!NOT.some(b=>b.includes(k)&&b.some(x=>x!==k&&left.includes(x)))),")
+    r("S.gu=[]}S.mx.push(k);","S.gu=[]}S.mx.push(k);if(k==='tower')for(const f of S.fl){let a=f;const p=[];for(const q of f.p){if(inTower(q.x,q.y))continue;if(crosses(a,q))p.push(...detour(a,q));p.push(q);a=q}f.p=p}")
     # troféus por país
     r("[P,...TRO.filter(q=>q.land!==undefined),...TRO.filter(q=>q.c===undefined&&q.land===undefined&&q!==P),...TRO.filter(q=>q.c!==undefined)].map(row).join('')",
       "row(P)+[...LAND.map((k,i)=>[t(k),TRO.filter(q=>q.land===i||(q.c!==undefined&&land(q.c)===i)).sort((a,b)=>(a.c??-1)-(b.c??-1))]),[GW[M.lang][2],TRO.filter(q=>q.c===undefined&&q.land===undefined&&q!==P)]].map(([h,L])=>`<li class=\"h\"><b>${h}</b><em>${L.filter(q=>M.tro?.[q.id]).length}/${L.length}</em></li>`+L.map(row).join('')).join('')")

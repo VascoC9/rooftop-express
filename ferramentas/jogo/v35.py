@@ -64,6 +64,7 @@ def fix(s):
     r("function stats(){","function stats(){BOARD.card();")
     r("#bl{list-style:none","#ent{width:100%;margin:10px 0 2px;font-size:18px;line-height:1.2}#ent[hidden],#bw[hidden]{display:none}#bl{list-style:none")
     return s
-for f in FILES:
+if __name__=='__main__':
+  for f in FILES:
     s=open(f).read(); assert "'#e2442f88':COL(f.k)+'4d'" not in s,'já feito: corre primeiro a v34'
     open(f,'w').write(fix(s))

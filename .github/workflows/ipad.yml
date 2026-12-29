@@ -4,8 +4,9 @@ on: { workflow_dispatch: {} }
 permissions: { contents: read }
 jobs:
   ver:
-    runs-on: macos-26-intel
-    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { m: [macos-26, macos-26-intel] } }
+    runs-on: ${{ matrix.m }}
+    timeout-minutes: 40
     defaults: { run: { working-directory: app } }
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +22,9 @@ jobs:
           xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
           foto(){ xcrun simctl io "$ID" screenshot $1.png; sips -Z 1300 -s format jpeg -s formatOptions 75 $1.png --out $1.jpg >/dev/null; echo "FOTO-INICIO $1"; base64 -b 200 -i $1.jpg; echo "FOTO-FIM"; }
           APP=com.vascocanica.rooftopexpress
-          (xcrun simctl launch --console-pty "$ID" $APP "js:localStorage.geo=4;[innerWidth,innerHeight,devicePixelRatio,navigator.userAgent].join(' ')" "js:document.querySelector('#cup').click();1" > c1.log 2>&1 &)
-          sleep 60; foto ipad1
-          sleep 15; foto ipad2
-          xcrun simctl terminate "$ID" $APP; grep -h VERIFICA c1.log || true
+          JS="js:[document.URL,document.readyState,innerWidth,innerHeight,devicePixelRatio,typeof ADS_,document.querySelector('#start')&&document.querySelector('#start').hidden].join(' ')"
+          (xcrun simctl launch --console-pty "$ID" $APP "$JS" "js:localStorage.geo=4;1" "$JS" "$JS" "$JS" "js:document.querySelector('#cup').click();1" "$JS" > c1.log 2>&1 &)
+          sleep 30; foto ipad1
+          sleep 25; foto ipad2
+          sleep 60; foto ipad3
+          xcrun simctl terminate "$ID" $APP; tail -n 60 c1.log | cut -c1-400

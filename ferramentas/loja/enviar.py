@@ -5,7 +5,7 @@ import jwt
 from textos import T
 AQUI = os.path.dirname(os.path.abspath(__file__)); APP = '6853532907'
 KID, ISS = (os.environ[k].strip() for k in ('KID', 'ISS')); KEY = os.environ['CHAVE'].strip() + '\n'
-SITE = 'https://rooftop-express.netlify.app/'; PRIV = SITE + 'privacidade.html'; ECRA = 'APP_IPHONE_67'
+SITE = 'https://rooftop-express.netlify.app/'; PRIV = SITE + 'privacidade.html'
 def api(m, p, body=None):
     for n in range(4):
         now = int(time.time()); tok = jwt.encode({'iss': ISS, 'iat': now, 'exp': now + 600, 'aud': 'appstoreconnect-v1'}, KEY, 'ES256', {'kid': KID})
@@ -40,17 +40,18 @@ for d in T.values():
     # criar a língua acima pode criar também a da versão
     L2 = {x['attributes']['locale']: x for x in api('GET', f'appStoreVersions/{V}/appStoreVersionLocalizations?limit=50')}
     x = grava('appStoreVersionLocalizations', L2, l, {'description': d['desc'], 'keywords': d['key'], 'promotionalText': d['promo'], 'supportUrl': PRIV, 'marketingUrl': SITE}, 'appStoreVersion', 'appStoreVersions', V)
-    s = sets(x['id']).get(ECRA) or api('POST', 'appScreenshotSets', {'type': 'appScreenshotSets', 'attributes': {'screenshotDisplayType': ECRA}, 'relationships': {'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': x['id']}}}})['id']
-    ja = fotos(s)
-    if ja and not rep: print(l, 'textos postos; já lá havia', len(ja), 'imagens, não mexi'); continue
-    for q in ja: api('DELETE', f'appScreenshots/{q["id"]}')
-    for i in range(1, 7):
-        b = open(f'{AQUI}/imagens/{l}/{i}.png', 'rb').read()
-        r = api('POST', 'appScreenshots', {'type': 'appScreenshots', 'attributes': {'fileName': f'{l}-{i}.png', 'fileSize': len(b)}, 'relationships': {'appScreenshotSet': {'data': {'type': 'appScreenshotSets', 'id': s}}}})
-        for o in r['attributes']['uploadOperations']:
-            urllib.request.urlopen(urllib.request.Request(o['url'], b[o['offset']:o['offset'] + o['length']], {h['name']: h['value'] for h in o['requestHeaders']}, method=o['method'])).read()
-        api('PATCH', f'appScreenshots/{r["id"]}', {'type': 'appScreenshots', 'id': r['id'], 'attributes': {'uploaded': True, 'sourceFileChecksum': hashlib.md5(b).hexdigest()}})
-    print(l, 'textos e 6 imagens postos')
+    for ecra, pasta in (('APP_IPHONE_67', 'imagens'), ('APP_IPAD_PRO_3GEN_129', 'imagens-ipad')):
+        s = sets(x['id']).get(ecra) or api('POST', 'appScreenshotSets', {'type': 'appScreenshotSets', 'attributes': {'screenshotDisplayType': ecra}, 'relationships': {'appStoreVersionLocalization': {'data': {'type': 'appStoreVersionLocalizations', 'id': x['id']}}}})['id']
+        ja = fotos(s)
+        if ja and not rep: print(l, ecra, 'já lá havia', len(ja), 'imagens, não mexi'); continue
+        for q in ja: api('DELETE', f'appScreenshots/{q["id"]}')
+        for i in range(1, 7):
+            b = open(f'{AQUI}/{pasta}/{l}/{i}.png', 'rb').read()
+            r = api('POST', 'appScreenshots', {'type': 'appScreenshots', 'attributes': {'fileName': f'{l}-{i}.png', 'fileSize': len(b)}, 'relationships': {'appScreenshotSet': {'data': {'type': 'appScreenshotSets', 'id': s}}}})
+            for o in r['attributes']['uploadOperations']:
+                urllib.request.urlopen(urllib.request.Request(o['url'], b[o['offset']:o['offset'] + o['length']], {h['name']: h['value'] for h in o['requestHeaders']}, method=o['method'])).read()
+            api('PATCH', f'appScreenshots/{r["id"]}', {'type': 'appScreenshots', 'id': r['id'], 'attributes': {'uploaded': True, 'sourceFileChecksum': hashlib.md5(b).hexdigest()}})
+        print(l, ecra, '6 imagens postas')
 time.sleep(60)
 L1 = {x['attributes']['locale']: x for x in api('GET', f'appInfos/{info}/appInfoLocalizations?limit=50')}
 L2 = {x['attributes']['locale']: x for x in api('GET', f'appStoreVersions/{V}/appStoreVersionLocalizations?limit=50')}

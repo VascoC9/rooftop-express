@@ -49,9 +49,9 @@ class GameViewController: CAPBridgeViewController {
     /// Só para as fotografias automáticas no GitHub: corre os passos dados no arranque.
     private func verifica() {
         for (i, js) in ProcessInfo.processInfo.arguments.enumerated() where js.hasPrefix("js:") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 12 + Double(i) * 4) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12 + Double(i) * 5) { [weak self] in
                 self?.bridge?.webView?.evaluateJavaScript(String(js.dropFirst(3))) { r, e in
-                    print("VERIFICA", i, r ?? "-", e?.localizedDescription ?? "")
+                    print("VERIFICA", i, r ?? "-", (e as NSError?)?.userInfo["WKJavaScriptExceptionMessage"] ?? "")
                 }
             }
         }

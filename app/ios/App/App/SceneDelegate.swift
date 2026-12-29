@@ -2,6 +2,7 @@ import UIKit
 import Capacitor
 import AuthenticationServices
 import CryptoKit
+import StoreKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -29,6 +30,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 class GameViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(EntrarPlugin())
+        bridge?.registerPluginInstance(ComprasPlugin())
         #if DEBUG
         verifica()
         #endif
@@ -118,4 +120,76 @@ class EntrarPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPresentation
     private var anchor: ASPresentationAnchor { bridge?.viewController?.view.window ?? ASPresentationAnchor() }
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor { anchor }
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor { anchor }
+}
+
+/// Compra única para tirar os anúncios. Quem manda é a Apple: o estado vem sempre das compras da conta dela.
+@objc(ComprasPlugin)
+class ComprasPlugin: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "ComprasPlugin"
+    let jsName = "Compras"
+    let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "estado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "preco", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "comprar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "restaurar", returnType: CAPPluginReturnPromise)
+    ]
+    private let id = "com.vascocanica.rooftopexpress.semanuncios"
+    private var updates: Task<Void, Never>?
+
+    override func load() {
+        // compras aprovadas mais tarde (pelos pais, por exemplo) e reembolsos
+        updates = Task { [weak self] in
+            for await r in Transaction.updates {
+                if case .verified(let t) = r { await t.finish() }
+                guard let self = self else { return }
+                let paid = await self.paid()
+                self.notifyListeners("mudou", data: ["paid": paid])
+            }
+        }
+    }
+
+    deinit { updates?.cancel() }
+
+    private func paid() async -> Bool {
+        for await r in Transaction.currentEntitlements {
+            if case .verified(let t) = r, t.productID == id, t.revocationDate == nil { return true }
+        }
+        return false
+    }
+
+    @objc func estado(_ call: CAPPluginCall) {
+        Task { call.resolve(["paid": await self.paid()]) }
+    }
+
+    @objc func preco(_ call: CAPPluginCall) {
+        Task {
+            do {
+                guard let p = try await Product.products(for: [self.id]).first else { return call.reject("sem produto", "vazio") }
+                call.resolve(["preco": p.displayPrice])
+            } catch { call.reject("sem ligação", "erro") }
+        }
+    }
+
+    @objc func comprar(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            do {
+                guard let p = try await Product.products(for: [self.id]).first else { return call.reject("sem produto", "vazio") }
+                switch try await p.purchase() {
+                case .success(.verified(let t)):
+                    await t.finish()
+                    call.resolve(["fim": "ok"])
+                case .pending: call.resolve(["fim": "espera"])
+                case .userCancelled: call.resolve(["fim": "cancel"])
+                default: call.reject("não confirmada", "erro")
+                }
+            } catch { call.reject("falhou", "erro") }
+        }
+    }
+
+    @objc func restaurar(_ call: CAPPluginCall) {
+        Task {
+            do { try await AppStore.sync() } catch StoreKitError.userCancelled { return call.reject("fechado", "cancel") } catch { return call.reject("falhou", "erro") }
+            call.resolve(["paid": await self.paid()])
+        }
+    }
 }

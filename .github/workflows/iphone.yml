@@ -33,7 +33,7 @@ jobs:
           (xcrun simctl launch --console-pty "$ID" $APP "js:ADS_.try_()" "js:localStorage.geo=4;ADS_.try_()" > consola.log 2>&1 &)
           sleep 50; foto consentimento
           xcrun simctl terminate "$ID" $APP; sleep 5
-          (xcrun simctl launch --console-pty "$ID" $APP "js:1" "js:1" "js:1" "js:1" "js:ADS_.try_()" > consola2.log 2>&1 &)
+          (xcrun simctl launch --console-pty "$ID" $APP "js:Capacitor.nativePromise('Compras','estado').then(r=>document.title=JSON.stringify(r),e=>document.title=e.message);1" "js:document.title" "js:Capacitor.nativePromise('Compras','preco').then(r=>document.title=JSON.stringify(r),e=>document.title=e.message+e.code);1" "js:document.title" "js:ADS_.try_()" > consola2.log 2>&1 &)
           sleep 45; foto anuncio
           grep -h VERIFICA consola.log consola2.log || true
           tail -n 25 consola2.log | cut -c1-300; ls ~/Library/Logs/DiagnosticReports | grep -i app || true

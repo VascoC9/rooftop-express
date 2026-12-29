@@ -30,7 +30,7 @@ button,select{font:700 17px/1.1 var(--body);color:inherit;border:0;cursor:pointe
 body{position:fixed;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:0;height:auto;transform:translateZ(0)}
 .ov{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 #ci .go.w,#ci .go.k{width:100%;margin-top:10px;font:600 18px/1.2 -apple-system,system-ui,sans-serif}#ci .go.k{background:#000;color:#fff;box-shadow:0 0 0 1px #ffffff40}
-#pv{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;margin:14px 0 4px;padding:6px 16px;background:var(--deep);border-radius:20px}#pv button,#pv a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;background:none;border:0;color:var(--ink);font:700 16px/1.2 var(--body);text-decoration:underline;text-underline-offset:4px}#mad{min-height:60px;padding:8px 24px;line-height:1.15}#mad small{display:flex;align-items:center;justify-content:center;gap:4px;font:700 15px/1.2 var(--body)}#mad svg{width:16px;height:16px}#mad:not([hidden])+.go{margin-top:14px}
+#pv{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;margin:14px 0 4px;padding:6px 16px;background:var(--deep);border-radius:20px}#pv button,#pv a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;background:none;border:0;color:var(--ink);font:700 16px/1.2 var(--body);text-decoration:underline;text-underline-offset:4px}#by{margin-top:14px;padding:16px;background:var(--deep);border-radius:20px;text-align:center}#by .go{width:100%;margin:0}#by p{margin:10px 0 0;font-size:15px;line-height:1.4}#by p:empty{display:none}#by .ok{margin:0;font-weight:700}#by #br{min-height:44px;padding:0 8px;background:none;border:0;color:var(--ink);font:700 16px/1.2 var(--body);text-decoration:underline;text-underline-offset:4px}#mad{min-height:60px;padding:8px 24px;line-height:1.15}#mad small{display:flex;align-items:center;justify-content:center;gap:4px;font:700 15px/1.2 var(--body)}#mad svg{width:16px;height:16px}#mad:not([hidden])+.go{margin-top:14px}
 </style>
 <script>
 /* app: vibração do próprio telemóvel */
@@ -1112,8 +1112,23 @@ const ADS=(()=>{
     if(!heard){heard=true;for(const e of['interstitialAdDismissed','interstitialAdFailedToShow','onRewardedVideoAdDismissed','onRewardedVideoAdFailedToShow'])hear(e,()=>{if(end)done()});hear('onRewardedVideoAdReward',()=>won=true)}
     if(paid())return;let c=await ask();if(c.isConsentFormAvailable&&c.status==='REQUIRED'){await calm();c=await call('showConsentForm')}
     await ready_(c);why='ok'}catch(e){why=String(e?.message||e);setTimeout(start,60000)}}
+  /* compra única para tirar os anúncios */
+  const BUY={en:['Remove ads','One payment, for good. You can also carry on once per game without a video.','Restore purchase','Ads removed. Thank you!','Waiting for approval. The ads will go as soon as it is approved.','The purchase did not go through. Try again.','No purchase was found on this Apple Account.'],
+    pt:['Tirar os anúncios','Pagas uma vez, para sempre. Também podes continuar uma vez por jogo sem ver o vídeo.','Restaurar compra','Sem anúncios. Obrigado!','À espera de aprovação. Os anúncios saem assim que for aprovada.','A compra não ficou concluída. Tenta outra vez.','Não há nenhuma compra nesta conta da Apple.'],
+    es:['Quitar los anuncios','Pagas una vez, para siempre. También puedes continuar una vez por partida sin ver el vídeo.','Restaurar compra','Sin anuncios. ¡Gracias!','Pendiente de aprobación. Los anuncios se quitarán en cuanto se apruebe.','La compra no se ha completado. Inténtalo de nuevo.','No hay ninguna compra en esta cuenta de Apple.'],
+    fr:['Supprimer les pubs','Un seul paiement, pour toujours. Tu peux aussi continuer une fois par partie sans vidéo.','Restaurer l’achat','Plus de pubs. Merci !','En attente d’approbation. Les pubs disparaîtront dès l’accord donné.','L’achat n’a pas abouti. Réessaie.','Aucun achat trouvé sur ce compte Apple.'],
+    ko:['광고 제거','한 번만 결제하면 영구 적용됩니다. 게임마다 한 번 동영상 없이 이어할 수도 있습니다.','구매 복원','광고가 제거되었습니다. 감사합니다!','승인을 기다리는 중입니다. 승인되면 광고가 사라집니다.','구매가 완료되지 않았습니다. 다시 시도하세요.','이 Apple 계정에 구매 내역이 없습니다.'],
+    ja:['広告を消す','一度の支払いでずっと有効。1ゲームに1回、動画なしで続けることもできます。','購入を復元','広告なしになりました。ありがとう！','承認待ちです。承認されると広告が消えます。','購入が完了しませんでした。もう一度お試しください。','このAppleアカウントに購入履歴がありません。'],
+    zh:['移除广告','一次付费，永久有效。每局还可免看视频继续一次。','恢复购买','广告已移除，谢谢！','等待批准。批准后广告将消失。','购买未完成，请重试。','此 Apple 账户没有购买记录。']};
+  const shop=m=>C_.nativePromise('Compras',m,{}),bt=i=>(BUY[M.lang]||BUY.en)[i];let price='',said=0;
+  const own=p=>{p=!!p;if(paid()===p)return;if(p)M.paid=true;else delete M.paid;keep();said=0;legal();offer();if(!p&&!allowed)start()};
+  const cost=async()=>{if(price||paid())return;try{price=(await shop('preco')).preco||'';legal()}catch{}};
+  async function open_shop(){if(!on)return;C_.nativeCallback('Compras','addListener',{eventName:'mudou'},d=>own(d?.paid));try{own((await shop('estado')).paid)}catch{}cost()}
+  const deal=async(m,b)=>{if(busy)return;busy=true;said=0;b.disabled=true;try{const z=await shop(m);if(m==='comprar'){if(z.fim==='ok')own(true);else if(z.fim==='espera')said=4}else if(z.paid)own(true);else said=6}catch(e){if(e?.code!=='cancel')said=5}busy=false;legal()};
+  function store(q){let d=$('by');if(!d){d=document.createElement('div');d.id='by'}q.append(d);d.innerHTML=paid()?`<p class="ok">✓ ${bt(3)}</p>`:price?`<button class="go y" id="bb">${bt(0)} · ${price}</button><p>${bt(1)}</p><button id="br">${bt(2)}</button><p role="status">${said?bt(said):''}</p>`:'';d.hidden=!d.innerHTML;
+    if($('bb'))$('bb').onclick=()=>deal('comprar',$('bb'));if($('br'))$('br').onclick=()=>deal('restaurar',$('br'))}
   /* definições: privacidade e mudar a escolha dos anúncios */
-  function legal(){const q=$('set');if(!on||!q)return;let d=$('pv');if(!d){d=document.createElement('div');d.id='pv'}q.append(d);const x=PV[M.lang]||PV.en;d.innerHTML=`${choice&&!paid()?`<button id="pa">${x[0]}</button>`:''}<a href="https://rooftop-express.netlify.app/privacidade.html${M.lang==='pt'?'':'#en'}" target="_blank" rel="noopener">${x[1]}</a>`;
+  function legal(){const q=$('set');if(!on||!q)return;store(q);let d=$('pv');if(!d){d=document.createElement('div');d.id='pv'}q.append(d);const x=PV[M.lang]||PV.en;d.innerHTML=`${choice&&!paid()?`<button id="pa">${x[0]}</button>`:''}<a href="https://rooftop-express.netlify.app/privacidade.html${M.lang==='pt'?'':'#en'}" target="_blank" rel="noopener">${x[1]}</a>`;
     if($('pa'))$('pa').onclick=async()=>{const b=$('pa');b.disabled=true;try{await call('showPrivacyOptionsForm');ready.full=ready.gift=false;await ready_(await ask())}catch{}if($('pa'))$('pa').disabled=false}}
   /* continuar: uma vez por jogo; quem pagou não vê vídeo */
   const can=()=>on&&S.mode==='over'&&!S.tut&&!S.back&&(paid()||ready.gift);
@@ -1126,14 +1141,14 @@ const ADS=(()=>{
   /* a pontuação fica guardada e só segue quando se sai do ecrã final, para contar o jogo inteiro */
   const send=BOARD.post;BOARD.post=()=>{if(can()&&!S.lvl&&!S.skip&&!S.sent&&S.score){const m=S.may?'may':'tour';if(!(M.out?.[m]?.p>=S.score&&!M.out[m].o))(M.out??={})[m]={p:S.score,s:Math.ceil(S.T)};keep()}else send()};
   const leave=()=>{if(S.mode==='over'&&!S.lvl&&!S.tut)send()};
-  return{try_:()=>{if(allowed&&ready.full)play('full',()=>{});return JSON.stringify({allowed,...ready,choice,why})},legal,start,offer,count,between,leave,get busy(){return busy}}})();
+  return{try_:()=>{if(allowed&&ready.full)play('full',()=>{});return JSON.stringify({allowed,...ready,choice,why})},legal,open_shop,cost,start,offer,count,between,leave,get busy(){return busy}}})();
 {const s0=show,b0=begin,m0=mayhem,h0=menu;
 show=m=>{const was=S.mode;s0(m);if((m==='over'||m==='won')&&was==='play')ADS.count();ADS.offer()};
 begin=(l,...a)=>{ADS.leave();ADS.between(l,()=>b0(l,...a))};
 mayhem=()=>{ADS.leave();ADS.between(0,m0)};
-{const p0=profile;profile=()=>{p0();if(view==='set')ADS.legal()}}
+{const p0=profile;profile=()=>{p0();if(view==='set'){ADS.legal();ADS.cost()}}}
 menu=()=>{if(ADS.busy)return;ADS.leave();h0()}}
-ADS.start();self.ADS_=ADS;
+ADS.open_shop().then(ADS.start);self.ADS_=ADS;
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({S,W,H}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>

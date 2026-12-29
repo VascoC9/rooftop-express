@@ -1,9 +1,5 @@
 name: App iPhone
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['app/**', '.github/workflows/iphone.yml']
+on: { workflow_dispatch: {} }
 concurrency: { group: iphone, cancel-in-progress: true }
 permissions: { contents: read }
 jobs:

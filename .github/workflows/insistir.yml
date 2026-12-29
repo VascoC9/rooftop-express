@@ -1,0 +1,19 @@
+# Se o envio para o TestFlight falhar só por falta de Macs livres, volta a pedir, noutro tipo de Mac. Desiste ao fim de 8 falhas seguidas.
+name: Insistir no TestFlight
+on: { workflow_run: { workflows: [Enviar para o TestFlight], types: [completed] } }
+permissions: { actions: write, checks: read }
+jobs:
+  insistir:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env: { GH_TOKEN: '${{ github.token }}', R: 'repos/${{ github.repository }}', ID: '${{ github.event.workflow_run.id }}' }
+    steps:
+      - run: |
+          j=$(gh api $R/actions/runs/$ID/jobs -q '.jobs[0].id')
+          gh api $R/check-runs/$j/annotations -q '.[].message' | tee a.txt
+          grep -q "not acquired by Runner" a.txt || { echo "falhou por outra razão, não insisto"; exit 0; }
+          f=$(gh api "$R/actions/workflows/testflight.yml/runs?per_page=8" -q '[.workflow_runs[]|select(.conclusion=="failure")]|length')
+          [ "$f" -lt 8 ] || { echo "8 falhas seguidas, desisto"; exit 0; }
+          m=macos-26; [ $((${{ github.event.workflow_run.run_number }} % 2)) = 0 ] && m=macos-26-intel
+          gh api -X POST $R/actions/workflows/testflight.yml/dispatches -f ref=main -f "inputs[mac]=$m"

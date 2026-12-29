@@ -1,12 +1,12 @@
 # Assina a app na nuvem da Apple e envia-a para o TestFlight. Só corre quando é pedida.
 name: Enviar para o TestFlight
-on: { workflow_dispatch: {} }
+on: { workflow_dispatch: { inputs: { mac: { type: choice, options: [macos-26, macos-26-intel], default: macos-26 } } } }
 concurrency: { group: testflight, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
   enviar:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 60
     defaults: { run: { working-directory: app } }
     steps:
       - uses: actions/checkout@v4

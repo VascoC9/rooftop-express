@@ -35,7 +35,7 @@ jobs:
             plutil -insert application-identifier -string "$TEAM.com.vascocanica.rooftopexpress" "$RUNNER_TEMP/e.plist"
             plutil -insert 'com\.apple\.developer\.team-identifier' -string "$TEAM" "$RUNNER_TEMP/e.plist"
           fi
-          for f in $A/Frameworks/*; do [ -e "$f" ] && codesign -f -s - "$f"; done
+          for f in $A/Frameworks/*; do [ -e "$f" ] && { codesign -v "$f" 2>/dev/null || codesign -f -s - "$f"; }; done
           codesign -f -s - --entitlements "$RUNNER_TEMP/e.plist" "$A"
           codesign -d --entitlements - "$A" 2>/dev/null | grep -i applesignin
           if [ -z "$CHAVE" ] || [ -z "$KID" ] || [ -z "$ISS" ] || [ -z "$TEAM" ]; then echo "FALTAM OS SEGREDOS: compilou, mas não enviou"; exit 0; fi

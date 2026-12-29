@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: npm ci
+      - run: perl -pi -e 's/self\.VER\|\|..\)/self.VER||"${{ github.run_number }}")/' www/index.html && grep -c 'self.VER||"${{ github.run_number }}"' www/index.html
       - run: npx cap sync ios
       - name: Compilar
         run: |

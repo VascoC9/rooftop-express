@@ -36,6 +36,15 @@ class GameViewController: CAPBridgeViewController {
         #endif
     }
 
+    /// iPad e ecrãs grandes: aumenta os menus para não ficarem minúsculos; o jogo ocupa sempre o ecrã todo.
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let b = view.bounds.size
+        guard b.width > 0, b.height > 0, let web = webView else { return }
+        let z = min(b.width, b.height) < 700 ? 1 : max(1, min(1.6, min(b.width / 620, b.height / 890)))
+        if abs(web.pageZoom - z) > 0.01 { web.pageZoom = z }
+    }
+
     #if DEBUG
     /// Só para as fotografias automáticas no GitHub: corre os passos dados no arranque.
     private func verifica() {

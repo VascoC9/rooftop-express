@@ -1,0 +1,27 @@
+# Compila e fotografa a app num iPad simulado (de pé e deitado). Não envia nada.
+name: Ver no iPad
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  ver:
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npx cap sync ios
+      - run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | grep -E "error:|BUILD"
+      - run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPad Pro 13')][-1])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
+          foto(){ xcrun simctl io "$ID" screenshot $1.png; sips -Z 1300 -s format jpeg -s formatOptions 75 $1.png --out $1.jpg >/dev/null; echo "FOTO-INICIO $1"; base64 -b 200 -i $1.jpg; echo "FOTO-FIM"; }
+          APP=com.vascocanica.rooftopexpress
+          (xcrun simctl launch --console-pty "$ID" $APP "js:localStorage.geo=4;[innerWidth,innerHeight,devicePixelRatio,navigator.userAgent].join(' ')" "js:document.querySelector('#cup').click();1" > c1.log 2>&1 &)
+          sleep 60; foto ipad1
+          sleep 15; foto ipad2
+          xcrun simctl terminate "$ID" $APP; grep -h VERIFICA c1.log || true

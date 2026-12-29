@@ -28,7 +28,7 @@ jobs:
           open('/tmp/nov/jogo-%d.html'%n,'w').write(h);json.dump({'n':n,'api':1,'ficheiro':'jogo-%d.html'%n,'sha256':hashlib.sha256(h.encode()).hexdigest()},open('/tmp/nov/versao-teste.json','w'))
           P
           }
-          abrir(){ xcrun simctl terminate "$ID" $APP >/dev/null 2>&1; sleep 2; A=(); for k in $(seq 1 60); do A+=("js:[document.URL,'marca='+(self.MARCA||'fabrica'),'ver='+(self.VER||''),'guardado='+localStorage.x].join(' ')"); done
+          abrir(){ xcrun simctl terminate "$ID" $APP >/dev/null 2>&1 || true; sleep 2; A=(); for k in $(seq 1 60); do A+=("js:[document.URL,'marca='+(self.MARCA||'fabrica'),'ver='+(self.VER||''),'guardado='+localStorage.x].join(' ')"); done
             (xcrun simctl launch --console-pty "$ID" $APP "site:file:///tmp/nov/" "js:localStorage.x??='sim';1" "${A[@]}" > c.log 2>&1 &)
             for k in $(seq 1 45); do sleep 6; grep -q "$1" c.log && break; done; sleep 15; echo "RESULTADO $2: $(grep 'VERIFICA.*localhost' c.log | tail -1)"; }
           APP=com.vascocanica.rooftopexpress

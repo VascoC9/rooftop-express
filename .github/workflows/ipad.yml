@@ -4,8 +4,7 @@ on: { workflow_dispatch: {} }
 permissions: { contents: read }
 jobs:
   ver:
-    strategy: { fail-fast: false, matrix: { m: [macos-26, macos-26-intel] } }
-    runs-on: ${{ matrix.m }}
+    runs-on: macos-26-intel
     timeout-minutes: 40
     defaults: { run: { working-directory: app } }
     steps:
@@ -23,8 +22,9 @@ jobs:
           foto(){ xcrun simctl io "$ID" screenshot $1.png; sips -Z 1300 -s format jpeg -s formatOptions 75 $1.png --out $1.jpg >/dev/null; echo "FOTO-INICIO $1"; base64 -b 200 -i $1.jpg; echo "FOTO-FIM"; }
           APP=com.vascocanica.rooftopexpress
           JS="js:[document.URL,document.readyState,innerWidth,innerHeight,devicePixelRatio,typeof ADS_,document.querySelector('#start')&&document.querySelector('#start').hidden].join(' ')"
-          (xcrun simctl launch --console-pty "$ID" $APP "$JS" "js:localStorage.geo=4;1" "$JS" "$JS" "$JS" "js:document.querySelector('#cup').click();1" "$JS" > c1.log 2>&1 &)
-          sleep 30; foto ipad1
-          sleep 25; foto ipad2
-          sleep 60; foto ipad3
-          xcrun simctl terminate "$ID" $APP; tail -n 60 c1.log | cut -c1-400
+          (xcrun simctl launch --console-pty "$ID" $APP "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" > c0.log 2>&1 &)
+          for i in $(seq 1 30); do sleep 8; grep -q "VERIFICA.*localhost" c0.log && break; done; grep VERIFICA c0.log | tail -3
+          xcrun simctl terminate "$ID" $APP; sleep 3
+          (xcrun simctl launch --console-pty "$ID" $APP deitar "js:localStorage.geo=4;1" "$JS" "js:document.querySelector('#cup').click();1" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" "$JS" > c1.log 2>&1 &)
+          sleep 28; foto ipad1; sleep 40; foto ipad2; sleep 15; foto ipad3
+          xcrun simctl terminate "$ID" $APP; grep VERIFICA c1.log | cut -c1-300

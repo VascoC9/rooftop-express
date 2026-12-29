@@ -36,18 +36,22 @@ class GameViewController: CAPBridgeViewController {
         #endif
     }
 
-    /// iPad e ecrãs grandes: aumenta os menus para não ficarem minúsculos; o jogo ocupa sempre o ecrã todo.
+    /// iPad e ecrãs grandes: diz à página o tamanho real, para ela aumentar os menus (função VP, no jogo).
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         let b = view.bounds.size
-        guard b.width > 0, b.height > 0, let web = webView else { return }
-        let z = min(b.width, b.height) < 700 ? 1 : max(1, min(1.6, min(b.width / 620, b.height / 890)))
-        if abs(web.pageZoom - z) > 0.01 { web.pageZoom = z }
+        guard b.width > 0, b.height > 0 else { return }
+        webView?.evaluateJavaScript("self.VP&&VP(\(Int(b.width)),\(Int(b.height)))")
     }
 
     #if DEBUG
     /// Só para as fotografias automáticas no GitHub: corre os passos dados no arranque.
     private func verifica() {
+        if ProcessInfo.processInfo.arguments.contains("deitar") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 45) { [weak self] in
+                self?.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { print("VERIFICA rodar", $0) }
+            }
+        }
         for (i, js) in ProcessInfo.processInfo.arguments.enumerated() where js.hasPrefix("js:") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 12 + Double(i) * 5) { [weak self] in
                 self?.bridge?.webView?.evaluateJavaScript(String(js.dropFirst(3))) { r, e in

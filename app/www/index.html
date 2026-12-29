@@ -1223,7 +1223,7 @@ const ADS=(()=>{
   const hint=()=>{if(on&&!M.hf&&!paid()&&!M.inv&&CITY.reduce((q,_,i)=>q+either(i),0)>=8){M.hf=1;keep();toasts.push([10,BOARD.px(0),askf()]);toast()}};
   const invite=code=>iv(5,code,LINK());
   /* definições: privacidade e mudar a escolha dos anúncios */
-  function legal(){const q=$('set');if(!on||!q)return;store(q);let d=$('pv');if(!d){d=document.createElement('div');d.id='pv'}q.append(d);const x=PV[M.lang]||PV.en;d.innerHTML=`${choice&&!paid()?`<button id="pa">${x[0]}</button>`:''}<a href="https://rooftop-express.netlify.app/privacidade.html${M.lang==='pt'?'':'#en'}" target="_blank" rel="noopener">${x[1]}</a>`;
+  function legal(){const q=$('set');if(!on||!q)return;store(q);let d=$('pv');if(!d){d=document.createElement('div');d.id='pv'}q.append(d);const x=PV[M.lang]||PV.en;d.innerHTML=`${choice&&!paid()?`<button id="pa">${x[0]}</button>`:''}<a href="https://rooftop-express-2o4.pages.dev/privacidade.html${M.lang==='pt'?'':'#en'}" target="_blank" rel="noopener">${x[1]}</a>`;
     if($('pa'))$('pa').onclick=async()=>{const b=$('pa');b.disabled=true;try{await call('showPrivacyOptionsForm');ready.full=ready.gift=false;await ready_(await ask())}catch{}if($('pa'))$('pa').disabled=false}}
   /* continuar: uma vez por jogo; quem pagou não vê vídeo */
   const can=()=>on&&S.mode==='over'&&!S.tut&&!S.back&&(paid()||ready.gift);

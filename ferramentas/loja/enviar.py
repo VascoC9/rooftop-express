@@ -5,7 +5,7 @@ import jwt
 from textos import T
 AQUI = os.path.dirname(os.path.abspath(__file__)); APP = '6853532907'
 KID, ISS = (os.environ[k].strip() for k in ('KID', 'ISS')); KEY = os.environ['CHAVE'].strip() + '\n'
-SITE = 'https://rooftop-express.netlify.app/'; PRIV = SITE + 'privacidade.html'
+SITE = 'https://rooftop-express.netlify.app/'; PRIV = 'https://rooftop-express-2o4.pages.dev/privacidade.html'
 def api(m, p, body=None):
     for n in range(4):
         now = int(time.time()); tok = jwt.encode({'iss': ISS, 'iat': now, 'exp': now + 600, 'aud': 'appstoreconnect-v1'}, KEY, 'ES256', {'kid': KID})

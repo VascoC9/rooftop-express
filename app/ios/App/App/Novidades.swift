@@ -7,7 +7,7 @@ import Foundation
 enum Novidades {
     /// Sobe quando a página passar a precisar de alguma coisa nova na parte do iPhone.
     static let api = 1
-    static var site = URL(string: "https://rooftop-express.netlify.app/app/")!
+    static var site = URL(string: "https://rooftop-express-2o4.pages.dev/app/")!
     private static let d = UserDefaults.standard
     /// Só a versão enviada para a App Store leva Loja=true (anúncios verdadeiros e o canal de todos).
     static var loja: Bool { Bundle.main.object(forInfoDictionaryKey: "Loja") as? Bool ?? false }

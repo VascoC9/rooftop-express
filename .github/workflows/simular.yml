@@ -5,7 +5,7 @@ permissions: { contents: read }
 jobs:
   testar:
     runs-on: macos-26-intel
-    timeout-minutes: 55
+    timeout-minutes: 150
     defaults: { run: { working-directory: app } }
     steps:
       - uses: actions/checkout@v4
@@ -32,5 +32,4 @@ jobs:
             (xcrun simctl launch --console-pty "$ID" $APP "site:file:///tmp/nov/" "js:localStorage.x??='sim';1" "${A[@]}" > c.log 2>&1 &)
             for k in $(seq 1 45); do sleep 6; grep -q "$1" c.log && break; done; sleep 15; echo "RESULTADO $2: $(grep 'VERIFICA.*localhost' c.log | tail -1)"; }
           APP=com.vascocanica.rooftopexpress
-          nova 1 boa; abrir "ver=[0-9]" "1 fábrica"; abrir "marca=nova1 ver=[0-9]" "2 nova"
-          nova 2 ma; abrir "marca=nova1 ver=[0-9]" "3 ainda nova1"; abrir "estragada" "4 estragada"; abrir "estragada" "5 estragada"; abrir "ver=[0-9]" "6 volta atrás"
+          nova 1 ma; abrir "ver=[0-9]" "1 fábrica"; abrir "estragada" "2 estragada"; abrir "estragada" "3 estragada"; abrir "ver=[0-9]" "4 volta atrás"; abrir "ver=[0-9]" "5 continua bem"

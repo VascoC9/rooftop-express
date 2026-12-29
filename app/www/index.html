@@ -1103,7 +1103,7 @@ const ADS=(()=>{
   const C_=self.Capacitor,on=!!C_?.nativePromise,call=(m,o={})=>C_.nativePromise('AdMob',m,o),hear=(e,f)=>C_.nativeCallback('AdMob','addListener',{eventName:e},f);
   const owned=()=>!!M.paid,gifted=()=>(M.adf||0)>Date.now(),paid=()=>owned()||gifted(),ready={full:false,gift:false};let allowed=false,busy=false,won=false,end=null,choice=false,heard=false,why='';
   const PV={en:['Ad choices','Privacy'],pt:['Escolha dos anúncios','Privacidade'],es:['Elección de anuncios','Privacidad'],fr:['Choix des publicités','Confidentialité'],ko:['광고 선택','개인정보'],ja:['広告の選択','プライバシー'],zh:['广告选择','隐私']};
-  const load=async k=>{if(!allowed||paid()&&k==='full'||ready[k])return;try{await call(k==='full'?'prepareInterstitial':'prepareRewardVideoAd',{adId:k==='full'?FULL:GIFT});ready[k]=true;if(k==='gift')offer()}catch{setTimeout(()=>load(k),60000)}};
+  const load=async k=>{if(!allowed||paid()&&k==='full'||ready[k])return;try{await call(k==='full'?'prepareInterstitial':'prepareRewardVideoAd',{adId:k==='full'?FULL:GIFT,npa:true});ready[k]=true;if(k==='gift')offer()}catch{setTimeout(()=>load(k),60000)}};
   const done=()=>{const f=end;end=null;busy=false;ac?.resume?.();f?.()};
   /* mostra e só devolve o jogo quando o anúncio fecha */
   const play=(k,f)=>{busy=true;won=false;ready[k]=false;end=()=>{f(won);load(k)};ac?.suspend?.();call(k==='full'?'showInterstitial':'showRewardVideoAd').catch(()=>{if(end)done()})};

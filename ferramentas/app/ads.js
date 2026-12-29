@@ -47,7 +47,7 @@ const ADS=(()=>{
   const ASK={"en": "Bring a friend: 5 days without ads", "pt": "Traz um amigo: 5 dias sem anúncios", "es": "Trae a un amigo: 5 días sin anuncios", "fr": "Invite un ami : 5 jours sans pub", "ko": "친구 초대: 5일 동안 광고 없음", "ja": "友だちを招待：5日間広告なし", "zh": "邀请好友：5天无广告"},askf=()=>(ASK[M.lang]||ASK.en).replace('5',M.inv?2:5);
   const iv=(i,...a)=>(INV[M.lang]||INV.en)[i].replace(/\{(\d)\}/g,(_,k)=>a[k]),till=()=>new Date(M.adf).toLocaleDateString(M.lang==='zh'?'zh-CN':M.lang,{day:'numeric',month:'long'});
   self.IVD=n=>iv(2,n);self.ONLIVE=z=>{const was=M.invd,add=z.days-(was??z.days);M.adf=z.secs?Date.now()+z.secs*1000:0;M.inv=z.friends;M.invd=z.days;keep();if(add>0){toasts.push([10,iv(1),owned()?BOARD.px(6):iv(2,add)]);toast()}award();legal();offer();ensure()};
-  const why_=()=>owned()?t('codep'):iv(0),tease=()=>!on||paid()?'':`<small>${askf()}</small>`,pals=()=>{wake();if(M.pl?.nick)BOARD.add();else $('ent').onclick()};
+  const why_=()=>owned()?t('codep'):iv(0),tease=()=>!on||paid()?'':`<small>${askf()}</small>`,pals=()=>{wake();view='fri';home();$('start').scrollTop=0};
   const hint=()=>{if(on&&!M.hf&&!paid()&&!M.inv&&CITY.reduce((q,_,i)=>q+either(i),0)>=8){M.hf=1;keep();toasts.push([10,BOARD.px(0),askf()]);toast()}};
   const invite=code=>iv(5,code,LINK());
   /* definições: privacidade e mudar a escolha dos anúncios */

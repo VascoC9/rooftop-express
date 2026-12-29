@@ -20,7 +20,7 @@ with P() as p:
         calls.clear();x=b.new_context(viewport={'width':393,'height':852},device_scale_factor=2);x.route('https://qrmeyouovtpmiqkxzceu.supabase.co/**',net);x.route('**/fonts.g*/**',lambda r:r.abort());g=x.new_page();g.on('pageerror',lambda e:print('ERR',str(e)[:300]));g.add_init_script(F);g.goto('file:///home/claude/app/tt.html')
         M=dict(lang=lang,tut=True,done={'1':3},seen={},rec={'tour':9},tro={},pl=dict(nick=nick,cc='PT',fr=0))
         if ses:M['ses']=dict(a='ANON',r='R1',x=9e12)
-        g.evaluate("m=>localStorage.setItem('liu',m)",json.dumps(M));g.reload();g.wait_for_timeout(400);g.click('#rank');g.wait_for_timeout(200);g.evaluate("document.querySelector('#bw').click()");g.wait_for_timeout(300);return g
+        g.evaluate("m=>localStorage.setItem('liu',m)",json.dumps(M));g.reload();g.wait_for_timeout(400);g.evaluate("document.querySelector('#rank').click()");g.wait_for_timeout(200);g.evaluate("document.querySelector('#bw').click()");g.wait_for_timeout(300);return g
     s=lambda g:(g.evaluate("[G().goo,G().pl.nick,G().ses?.a]"),g.inner_text('#fe') if g.is_visible('#crd') else 'fechou')
     k=lambda:[(u,x,h) for u,x,h in calls if 'auth/v1' in u and 'settings' not in u or 'delete' in u]
     g=new();g.screenshot(path='l.png');g.evaluate("R.apple={token:'IDT'}");g.click('[data-w=apple]');g.wait_for_timeout(500);print('apple liga',s(g),k())

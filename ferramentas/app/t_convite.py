@@ -24,7 +24,7 @@ with P() as p:
     g.evaluate("G().M.adf=Date.now()-1;A.menu()");g.wait_for_timeout(300);print('acabou o premio, anuncios voltam:',g.evaluate("LOG.includes('prepareInterstitial')"))
     print('platina',g.evaluate("(()=>{const T=G().TRO,q=T.at(-1);return[T.length,q.id,q.n]})()"))
     for l in('pt','en','es','fr','ko','ja','zh'):
-        g=new({},l);g.click('#rank');g.wait_for_timeout(150);g.click('#bi');g.wait_for_timeout(300);g.click('#ns');g.wait_for_timeout(100);print(l,repr(g.evaluate('SH')),'undefined' in g.inner_text('#crd'))
+        g=new({},l);g.evaluate("document.querySelector('#rank').click()");g.wait_for_timeout(150);g.click('#bi');g.wait_for_timeout(300);g.click('#ns');g.wait_for_timeout(100);print(l,repr(g.evaluate('SH')),'undefined' in g.inner_text('#crd'))
         if l=='pt':g.screenshot(path='i1.png')
     b.close()
 from PIL import Image

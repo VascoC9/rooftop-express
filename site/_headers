@@ -1,2 +1,3 @@
+# as novidades da app nunca ficam guardadas em cache
 /app/*
   Cache-Control: no-cache

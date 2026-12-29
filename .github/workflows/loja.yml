@@ -1,6 +1,6 @@
 # Põe os textos e as imagens na página da app. Só corre quando é pedida; não publica nada.
 name: Página da App Store
-on: { workflow_dispatch: { inputs: { modo: { type: choice, options: [ver, pôr, pôr repetir], default: ver } } } }
+on: { workflow_dispatch: { inputs: { modo: { type: choice, options: [ver, pôr, pôr repetir, ver compra, pôr compra], default: ver } } } }
 concurrency: { group: loja, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
@@ -15,4 +15,8 @@ jobs:
           KID: ${{ secrets.APPLE_KEY_ID }}
           ISS: ${{ secrets.APPLE_ISSUER_ID }}
           MODO: ${{ inputs.modo }}
-        run: '"$RUNNER_TEMP/v/bin/python" -u ferramentas/loja/enviar.py $MODO'
+        run: |
+          case "$MODO" in
+            *compra) "$RUNNER_TEMP/v/bin/python" -u ferramentas/loja/compra.py ${MODO% compra} ;;
+            *) "$RUNNER_TEMP/v/bin/python" -u ferramentas/loja/enviar.py $MODO ;;
+          esac

@@ -1,8 +1,8 @@
-# O site é só a pasta "site". Só volta a publicar quando essa pasta muda.
+# O site é só a pasta "site". Cada publicação gasta 15 dos 300 créditos do mês: só publica quando o ficheiro PUBLICAR.txt muda.
 [build]
   publish = "site"
   command = ""
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- site netlify.toml"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- PUBLICAR.txt"
 [[headers]]
   for = "/app/*"
   [headers.values]

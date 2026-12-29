@@ -40,6 +40,29 @@ def fix(s):
     # anel da cor do jogo à volta de quem voa; o tempo da pizza usa a mesma cor e pisca a branco no fim
     r("g.fillStyle=f.warn?'#e2442f88':COL(f.k)+'44';g.fill();if(f.warn){g.strokeStyle='#fff6e6';g.lineWidth=3;g.stroke()}}","g.fillStyle=f.warn?'#e2442f88':COL(f.k)+'4d';g.fill();if(f.warn){g.strokeStyle='#fff6e6';g.lineWidth=3;g.stroke()}else if(!f.hot0){g.strokeStyle=COL(f.k);g.lineWidth=2.600;g.stroke()}}")
     r("if(f.hot0){g.beginPath();g.arc(f.x,f.y,32,-Math.PI/2,-Math.PI/2+TAU*f.hot/f.hot0);g.strokeStyle=f.hot/f.hot0<.3?'#ff5a40':'#ffd45c';g.lineWidth=4.500;","if(f.hot0){g.beginPath();g.arc(f.x,f.y,32,0,TAU);g.strokeStyle='#0a2a3399';g.lineWidth=4.500;g.stroke();g.beginPath();g.arc(f.x,f.y,32,-Math.PI/2,-Math.PI/2+TAU*f.hot/f.hot0);g.strokeStyle=f.hot/f.hot0<.3&&(calm||Math.sin(clock*12)>0)?'#fff6e6':COL(f.k);")
+    # o login e o jogador passam para o perfil; na classificação fica só o convite para entrar
+    r('<div class="seg" id="bs"></div><button id="bw"></button>','<div class="seg" id="bs"></div>')
+    r('<div class="seg two" id="bt"></div><div id="bh"></div>','<div class="seg two" id="bt"></div><button class="go" id="ent" hidden></button><div id="bh"></div>')
+    r('<section id="me" data-v="me"></section>','<div data-v="me"><button id="bw"></button></div><section id="me" data-v="me"></section>')
+    i=s.index("    $('bw').innerHTML=");j=s.index('\n',i);line=s[i:j]
+    a=s.index("  function draw(){const u=me(),n=++seq;")
+    assert a<i
+    k=line.index("</small>`;")+len("</small>`;");head,rest=line[:k].strip(),line[k:]
+    head=head.replace("${u.nick?safe(u.nick):t('pick')} ${flag(u.cc)}","${u.nick?safe(u.nick)+' '+flag(u.cc):ENT(0)}")
+    assert 'ENT(0)' in head
+    head=head.replace("<small>${t('edit')}</small>","${u.nick?`<small>${t('edit')}</small>`:''}"); assert 'u.nick?`<small>' in head
+    L=dict(en=['Sign in or create a player','Sign in to record your scores'],pt=['Entrar ou criar jogador','Entra para registares as tuas pontuações'],es=['Entrar o crear jugador','Entra para registrar tus puntuaciones'],fr=['Se connecter ou créer un joueur','Connecte-toi pour enregistrer tes scores'],ko=['로그인 또는 플레이어 만들기','로그인하고 점수를 기록하세요'],ja=['ログインまたはプレイヤー作成','ログインしてスコアを記録しよう'],zh=['登录或创建玩家','登录即可记录你的成绩'])
+    import json
+    s=s[:i]+"    card();$('ent').hidden=!NET||!!u.nick;$('ent').textContent=ENT(1);"+rest.strip()+s[j:]
+    s=s[:a]+"  const ENT=i=>("+json.dumps(L,ensure_ascii=False)+")[M.lang][i];\n  function card(){const u=me();$('bw').hidden=!(TEST||NET);"+head+"}\n"+s[a:]
+    r("NET&&!u.nick?t('need1'):per==='week'?","NET&&!u.nick?'':per==='week'?")
+    r("$('bh').textContent=NET&&!u.nick?t('need1'):t('nobody')","$('bh').textContent=NET&&!u.nick?'':t('nobody')")
+    r("$('crd').hidden=true;draw();","$('crd').hidden=true;if(view==='top')draw();else card();")
+    r("$('bw').onclick=()=>{wake();edit()};","$('bw').onclick=()=>{wake();edit()};$('ent').onclick=()=>{wake();view='me';home();$('start').scrollTop=0;edit()};")
+    r("    view='top';home();const e=g('error_code')","    view='me';home();const e=g('error_code')")
+    r("return{draw,shut,","return{card,draw,shut,")
+    r("function stats(){","function stats(){BOARD.card();")
+    r("#bl{list-style:none","#ent{width:100%;margin:10px 0 2px;font-size:18px;line-height:1.2}#ent[hidden],#bw[hidden]{display:none}#bl{list-style:none")
     return s
 for f in FILES:
     s=open(f).read(); assert "'#e2442f88':COL(f.k)+'4d'" not in s,'já feito: corre primeiro a v34'

@@ -31,7 +31,7 @@ r('</style>\n<script>\n/* app: vib','#ci .go.w,#ci .go.k{width:100%;margin-top:1
 r("TRO.push({id:'plat',m:3,n:TRO.length,v:()=>TRO.filter(q=>q.m<3&&M.tro?.[q.id]).length});","TRO.push({id:'plat',m:3,n:TRO.length,v:()=>TRO.filter(q=>q.m<3&&q.id!=='inv'&&M.tro?.[q.id]).length});TRO.splice(-1,0,{id:'inv',m:1,n:1,v:()=>M.inv||0});")
 r("tname=q=>","tname=q=>q.id==='inv'?ADS.iv(3):")
 r("tdesc=q=>","tdesc=q=>q.id==='inv'?ADS.iv(6):")
-r("return{draw,shut,post,soon,back,merge}","return{draw,shut,post,soon,back,merge,rpc}")
+r("return{card,draw,shut,post,soon,back,merge}","return{card,draw,shut,post,soon,back,merge,rpc}")
 r("const m=t('sharet',code);","const m=ADS.invite(code);")
 r("<p>${t('codep')}</p>","<p>${ADS.iv(0)}</p>")
 r("shut();bell(784);bell(1047,.1)})}","shut();bell(784);bell(1047,.1);ADS.perks(true)})}")

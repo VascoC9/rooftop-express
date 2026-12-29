@@ -1,0 +1,49 @@
+# Assina a app na nuvem da Apple e envia-a para o TestFlight. Só corre quando é pedida.
+name: Enviar para o TestFlight
+on: { workflow_dispatch: {} }
+concurrency: { group: testflight, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  enviar:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Compilar
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} | tee build.log | grep -E "error:|ARCHIVE"
+      # A chave só existe neste último passo, depois de compilar
+      - name: Assinar e enviar
+        env:
+          CHAVE: ${{ secrets.APPLE_KEY }}
+          KID: ${{ secrets.APPLE_KEY_ID }}
+          ISS: ${{ secrets.APPLE_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          A=build/App.xcarchive/Products/Applications/App.app
+          ls -d $A/Frameworks/* 2>/dev/null || echo "sem frameworks"
+          cp ios/App/App/App.entitlements "$RUNNER_TEMP/e.plist"
+          if [ -n "$TEAM" ]; then
+            plutil -insert application-identifier -string "$TEAM.com.vascocanica.rooftopexpress" "$RUNNER_TEMP/e.plist"
+            plutil -insert 'com\.apple\.developer\.team-identifier' -string "$TEAM" "$RUNNER_TEMP/e.plist"
+          fi
+          for f in $A/Frameworks/*; do [ -e "$f" ] && codesign -f -s - "$f"; done
+          codesign -f -s - --entitlements "$RUNNER_TEMP/e.plist" "$A"
+          codesign -d --entitlements - "$A" 2>/dev/null | grep -i applesignin
+          if [ -z "$CHAVE" ] || [ -z "$KID" ] || [ -z "$ISS" ] || [ -z "$TEAM" ]; then echo "FALTAM OS SEGREDOS: compilou, mas não enviou"; exit 0; fi
+          K="$RUNNER_TEMP/k.p8"; trap 'rm -f "$K"' EXIT; umask 077; printf '%s\n' "$CHAVE" > "$K"
+          plutil -create xml1 o.plist
+          plutil -insert method -string app-store-connect o.plist
+          plutil -insert destination -string upload o.plist
+          plutil -insert signingStyle -string automatic o.plist
+          plutil -insert teamID -string "$TEAM" o.plist
+          plutil -insert manageAppVersionAndBuildNumber -bool NO o.plist
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist o.plist -exportPath build/saida -allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" 2>&1 | grep -vE "^\s*$" | tail -40

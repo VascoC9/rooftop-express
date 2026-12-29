@@ -1,6 +1,6 @@
 # língua do jogo -> (código App Store, textos)
 T={
-'en':dict(loc='en-US',sub='Draw routes, light up cities',promo='Lisbon, London, Paris, Seville, Venice… Draw a route for everything that flies and take it to the right rooftop. 15 cities, 150 levels and one very messy Mayhem mode.',
+'en':dict(loc='en-US',sub='Draw, deliver, light it up!',promo='Lisbon, London, Paris, Seville, Venice… Draw a route for everything that flies and take it to the right rooftop. 15 cities, 150 levels and one very messy Mayhem mode.',
 key='draw,path,line,puzzle,chaos,delivery,arcade,city,europe,relax,travel,offline,plane,paris,lisbon',
 cap=['Draw the route,|deliver the goods,|light up the city', '15 cities, 150 levels|and more on the way', 'Don’t let them|crash', 'Every city has|its own challenge', 'Think you’re good?|Play Mayhem mode', 'Challenge your friends|every week'],
 reg=['Fog', 'Ravens', 'Siesta', 'Hot pizza'],
@@ -66,7 +66,7 @@ FEITO PARA TODOS
 • Sete línguas
 
 Grátis, com anúncios. Um único pagamento retira-os para sempre.'''),
-'es':dict(loc='es-ES',sub='Dibuja rutas, ilumina ciudades',promo='Lisboa, Londres, París, Sevilla, Venecia… Dibuja la ruta de todo lo que vuela y llévalo al tejado correcto. 15 ciudades, 150 niveles y un modo Caos de verdad.',
+'es':dict(loc='es-ES',sub='Dibuja, entrega, ¡ilumina!',promo='Lisboa, Londres, París, Sevilla, Venecia… Dibuja la ruta de todo lo que vuela y llévalo al tejado correcto. 15 ciudades, 150 niveles y un modo Caos de verdad.',
 key='dibujar,camino,línea,puzle,reparto,arcade,ciudad,europa,relajante,viaje,offline,sevilla,madrid',
 cap=['Dibuja la ruta,|haz entregas|e ilumina la ciudad', '15 ciudades, 150 niveles|y más en camino', 'No dejes|que choquen', 'Cada ciudad tiene|un reto diferente', '¿Te crees bueno?|Juega al modo Caos', 'Desafía a tus amigos|cada semana'],
 reg=['Niebla', 'Cuervos', 'Siesta', 'Pizza caliente'],
@@ -99,7 +99,7 @@ HECHO PARA TODOS
 • Siete idiomas
 
 Gratis, con anuncios. Un único pago los quita para siempre.'''),
-'fr':dict(loc='fr-FR',sub='Trace et illumine les villes',promo='Lisbonne, Londres, Paris, Séville, Venise… Trace la route de tout ce qui vole et guide-le vers le bon toit. 15 villes, 150 niveaux et un mode Chaos complètement fou.',
+'fr':dict(loc='fr-FR',sub='Trace, livre, illumine tout !',promo='Lisbonne, Londres, Paris, Séville, Venise… Trace la route de tout ce qui vole et guide-le vers le bon toit. 15 villes, 150 niveaux et un mode Chaos complètement fou.',
 key='dessin,tracer,chemin,ligne,puzzle,livraison,arcade,europe,détente,voyage,avion,paris,lyon,nice',
 cap=['Trace la route,|fais tes livraisons,|illumine la ville', '15 villes, 150 niveaux|et d’autres à venir', 'Évite|les collisions', 'Chaque ville a|son propre défi', 'Envie de|te tester ?|Joue au mode Chaos', 'Défie tes amis|chaque semaine'],
 reg=['Brouillard', 'Corbeaux', 'Sieste', 'Pizza chaude'],

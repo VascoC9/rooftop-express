@@ -27,9 +27,13 @@ def ver():
 if sys.argv[1] == 'ver': ver(); raise SystemExit
 api('PATCH', f'v1/appInfos/{info["id"]}', {'data': {'type': 'appInfos', 'id': info['id'], 'relationships': {'primaryCategory': D('appCategories', 'GAMES'), 'primarySubcategoryOne': D('appCategories', 'GAMES_CASUAL'), 'primarySubcategoryTwo': D('appCategories', 'GAMES_PUZZLE')}}}, True)
 SIM = {'advertising'}
-NAO = {'gambling', 'healthOrWellnessTopics', 'lootBox', 'messagingAndChat', 'parentalControls', 'ageAssurance', 'unrestrictedWebAccess', 'userGeneratedContent', 'socialMedia', 'socialMediaAgeRestricted', 'sharedLocation'}
+NAO = {'datingAndRelationships', 'gambling', 'healthOrWellnessTopics', 'lootBox', 'messagingAndChat', 'parentalControls', 'ageAssurance', 'unrestrictedWebAccess', 'userGeneratedContent', 'socialMedia', 'socialMediaAgeRestricted', 'sharedLocation'}
 FORA = {'kidsAgeBand', 'ageRatingOverride', 'ageRatingOverrideV2', 'koreaAgeRatingOverride', 'gracRatingClassificationNumber', 'developerAgeRatingInfoUrl'}
 api('PATCH', f'v1/ageRatingDeclarations/{age["id"]}', {'data': {'type': 'ageRatingDeclarations', 'id': age['id'], 'attributes': {k: k in SIM if k in SIM | NAO else 'NONE' for k in age['attributes'] if k not in FORA}}}, True)
+for x in api('GET', f'v1/appInfos/{info["id"]}/appInfoLocalizations?limit=50')['data']:
+    n = next((d['sub'] for d in T.values() if d['loc'] == x['attributes']['locale']), None)
+    if n and n != x['attributes']['subtitle']: api('PATCH', f'v1/appInfoLocalizations/{x["id"]}', {'data': {'type': 'appInfoLocalizations', 'id': x['id'], 'attributes': {'subtitle': n}}}, True); print('línguas: subtítulo', x['attributes']['locale'], x['attributes']['subtitle'], '->', n)
+if (achar() or {'attributes': {'state': ''}})['attributes']['state'] == 'READY_TO_SUBMIT': ver(); raise SystemExit
 c = achar() or api('POST', 'v2/inAppPurchases', {'data': {'type': 'inAppPurchases', 'attributes': {'name': 'Remove ads', 'productId': PROD, 'inAppPurchaseType': 'NON_CONSUMABLE', 'familySharable': False, 'reviewNote': 'One-time purchase that removes all ads and gives one free continue per game. Find it in Profile > Settings, or on the game over screen.'}, 'relationships': {'app': D('apps', APP)}}})['data']
 C = c['id']; tem = {l['attributes']['locale'] for l in api('GET', f'v2/inAppPurchases/{C}/inAppPurchaseLocalizations')['data']}
 for d in T.values():

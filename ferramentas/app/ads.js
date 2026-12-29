@@ -64,13 +64,14 @@ const ADS=(()=>{
   let n=0;const count=()=>{if(!S.tut&&!(S.lvl&&S.lvl<=CALM))n++};
   const between=(l,f)=>{if(busy)return;if(!on||paid()||n<EVERY||(l&&l<=CALM)||!ready.full){f();return}n=0;play('full',f)};
   /* a pontuação fica guardada e só segue quando se sai do ecrã final, para contar o jogo inteiro */
-  const send=BOARD.post;BOARD.post=()=>{if(can()&&!S.lvl&&!S.skip&&!S.sent&&S.score){const m=S.may?'may':'tour';if(!(M.out?.[m]?.p>=S.score&&!M.out[m].o))(M.out??={})[m]={p:S.score,s:Math.ceil(S.T)};keep()}else send()};
+  const send=BOARD.post;BOARD.post=()=>{if(can()&&!S.lvl&&!S.skip&&!S.sent&&S.score)stash();else send()};
   const leave=()=>{if(S.mode==='over'&&!S.lvl&&!S.tut)send()};
   return{iv,invite,why_,tease,hint,ensure,try_:()=>{if(allowed&&ready.full)play('full',()=>{});return JSON.stringify({allowed,...ready,choice,why})},legal,open_shop,cost,start,offer,count,between,leave,get busy(){return busy}}})();
-{const s0=show,b0=begin,m0=mayhem,h0=menu;
+{const s0=show,b0=begin,m0=mayhem,d0=daily,h0=menu;
 show=m=>{const was=S.mode;s0(m);if(m==='start'||m==='won'){ADS.ensure();if(m==='won')ADS.hint()}if((m==='over'||m==='won')&&was==='play')ADS.count();ADS.offer()};
 begin=(l,...a)=>{ADS.leave();ADS.between(l,()=>b0(l,...a))};
 mayhem=()=>{ADS.leave();ADS.between(0,m0)};
+daily=()=>{ADS.leave();ADS.between(0,d0)};
 {const p0=profile;profile=()=>{p0();if(view==='set'){ADS.legal();ADS.cost()}}}
 menu=()=>{if(ADS.busy)return;ADS.leave();h0()}}
 ADS.open_shop().then(ADS.start);self.ADS_=ADS;

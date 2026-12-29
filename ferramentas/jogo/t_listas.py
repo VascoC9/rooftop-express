@@ -5,7 +5,7 @@ F=[dict(nick=n,cc='PT',code='RX-AAAA%02d'%i,lv=(i*37)%150,inv='w' if i==9 else N
 def net(r):
     H={'access-control-allow-origin':'*','access-control-allow-headers':'*','content-type':'application/json'}
     if r.request.method=='OPTIONS':return r.fulfill(status=204,headers=H)
-    u=r.request.url.split('/')[-1];r.fulfill(status=200,headers=H,body=json.dumps({'rows':[]} if u=='board' else dict(days=0,secs=0,friends=0,list=F) if u=='sync' else 'ok'))
+    u=r.request.url.split('/')[-1];r.fulfill(status=200,headers=H,body=json.dumps({'rows':[]} if u in('board','day_board') else dict(days=0,secs=0,friends=0,list=F) if u=='sync' else 'ok'))
 with P() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']);g=b.new_page(viewport={'width':393,'height':852},device_scale_factor=2);g.on('pageerror',lambda e:print('ERR',str(e)[:300]));g.route('https://qrmeyouovtpmiqkxzceu.supabase.co/**',net)
     s=open('/home/claude/app/www/index.html',encoding='utf8').read();a='const hot=self.claude?.hot;';open('tp.html','w').write(s.replace(a,"self.EV=c=>eval(c);"+a));g.goto('file:///home/claude/liu/tp.html')

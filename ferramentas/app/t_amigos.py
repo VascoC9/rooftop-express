@@ -26,7 +26,7 @@ with P() as p:
     g.fill('#fc','RX-AAAAAA');g.click('#nk');g.wait_for_timeout(400);print('certo:',g.inner_text('#fe'));g.fill('#fc','RX-AAAAAA');g.click('#nk');g.wait_for_timeout(200);print('repetido:',g.inner_text('#fe'))
     st['list'].append(dict(nick='Teste',cc='PT',code='RX-P6J5Z9',lv=3,inv='w',days=0));g.evaluate("document.dispatchEvent(new Event('visibilitychange'))");g.wait_for_timeout(700);print('aviso:',g.inner_text('#toast'));foto()
     st['list'][-1].update(inv='d',lv=5,days=5);st.update(days=5,secs=430000,friends=1);g.evaluate("document.dispatchEvent(new Event('visibilitychange'))");g.wait_for_timeout(3800);print('aviso2:',g.inner_text('#toast'));foto();g.wait_for_timeout(3500);print('aviso3:',g.inner_text('#toast'));
-    g.click('#nx');g.click('#back');g.evaluate("document.querySelector('#cup').click()");g.evaluate("document.querySelector('#mtab [data-k=set]')?.click()");g.wait_for_timeout(300);g.locator('#rep').scroll_into_view_if_needed();foto();print(g.get_attribute('#rep a','href')[:400]);
+    g.click('#gset');g.wait_for_timeout(300);g.locator('#rep').scroll_into_view_if_needed();foto();print(g.get_attribute('#rep a','href')[:400]);
     g.evaluate("EV('M.adf=0;M.inv=0;M.invd=0;ADS.legal()')");g.wait_for_timeout(200);g.locator('#by').scroll_into_view_if_needed();foto()
     for l in('en','es','fr','ko','ja','zh'):
         g.evaluate(f"EV(\"M.lang='{l}';labels?.()\")") if 0 else g.evaluate(f"EV(\"M.lang='{l}'\")");g.evaluate("EV(\"view='top';home();BOARD.add()\")");g.wait_for_timeout(200);w=g.evaluate("[document.documentElement.scrollWidth,$('ci')?.scrollWidth-$('ci')?.clientWidth]") if 0 else g.evaluate("EV(\"[$('ci').scrollWidth-$('ci').clientWidth,$('bi').scrollWidth-$('bi').clientWidth]\")");print(l,w)

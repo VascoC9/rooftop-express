@@ -1,0 +1,18 @@
+# Põe os textos e as imagens na página da app. Só corre quando é pedida; não publica nada.
+name: Página da App Store
+on: { workflow_dispatch: { inputs: { modo: { type: choice, options: [ver, pôr, pôr repetir], default: ver } } } }
+concurrency: { group: loja, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  loja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pyjwt==2.10.1 cryptography==45.0.7
+      - env:
+          CHAVE: ${{ secrets.APPLE_KEY }}
+          KID: ${{ secrets.APPLE_KEY_ID }}
+          ISS: ${{ secrets.APPLE_ISSUER_ID }}
+          MODO: ${{ inputs.modo }}
+        run: '"$RUNNER_TEMP/v/bin/python" -u ferramentas/loja/enviar.py $MODO'

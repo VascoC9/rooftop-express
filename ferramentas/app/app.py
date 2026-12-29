@@ -44,7 +44,7 @@ os.makedirs('www',exist_ok=True); open('www/index.html','w').write(s)
 env={**os.environ,'PATH':os.getcwd()+'/node_modules/.bin:'+os.environ['PATH']}
 subprocess.run(['npx','cap','sync','ios'],env=env,check=True,stdout=subprocess.DEVNULL)
 A='ios/App/App/'
-ic=Image.open(L+'icon-natal.png').convert('RGB'); ic.save(A+'Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')
+ic=Image.open(L+'icon-28.png').convert('RGB'); ic.save(A+'Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')
 for f in glob.glob(A+'Assets.xcassets/Splash.imageset/*.png'): Image.new('RGB',(2732,2732),'#0a2a33').save(f)
 p=plistlib.load(open(A+'Info.plist','rb')); p['UIStatusBarStyle']='UIStatusBarStyleLightContent'; p['UIRequiredDeviceCapabilities']=['arm64']; p['CFBundleLocalizations']=['pt-PT','en','es','fr','ko','ja','zh-Hans']; p['ITSAppUsesNonExemptEncryption']=False; p['CFBundleName']='Rooftop Express'; p['UISupportedInterfaceOrientations']=['UIInterfaceOrientationPortrait']; p['GADApplicationIdentifier']='ca-app-pub-1489921809971325~8503138400'
 plistlib.dump(p,open(A+'Info.plist','wb'))

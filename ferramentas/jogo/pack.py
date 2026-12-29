@@ -21,7 +21,7 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||/\\.(png|webmanif
   else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
 """%v)
 from PIL import Image
-ICON='icon-natal.png' # trocar para 'icon.png' depois de 6 de janeiro
+ICON='icon-28.png' # elétrico; no Natal pode voltar a 'icon-natal.png'
 for f,z in(('apple-touch-icon.png',180),('apple-touch-icon-precomposed.png',180),('icon-192.png',192),('icon-512.png',512)):Image.open(ICON).convert('RGB').resize((z,z),3).save(d+'/'+f)
 shutil.copy('privacidade.html',d+'/privacidade.html'); open(d+'/app-ads.txt','w').write('google.com, pub-1489921809971325, DIRECT, f08c47fec0942fa0\n')
 if os.path.exists('Rooftop-Express.zip'):os.remove('Rooftop-Express.zip')

@@ -1,0 +1,8 @@
+name: Que Xcode existe
+on: { workflow_dispatch: {} }
+jobs:
+  ver:
+    strategy: { fail-fast: false, matrix: { m: [macos-26-intel, macos-26] } }
+    runs-on: ${{ matrix.m }}
+    timeout-minutes: 5
+    steps: [ { run: "ls /Applications | grep -i xcode; xcodebuild -version; sw_vers" } ]

@@ -51,7 +51,7 @@ jobs:
           O=build/App.xcarchive; bom=
           # A: assinatura provisória só na app, com o direito de entrar com a Apple
           cp -R $O A.xcarchive; codesign -f -s - --entitlements "$RUNNER_TEMP/e.plist" A.xcarchive/Products/Applications/App.app
-          plutil -insert ApplicationProperties.Team -string "$TEAM" A.xcarchive/Info.plist; plutil -replace ApplicationProperties.SigningIdentity -string "Apple Development" A.xcarchive/Info.plist
+          plutil -p A.xcarchive/Info.plist; plutil -replace ApplicationProperties.Team -string "$TEAM" A.xcarchive/Info.plist; plutil -replace ApplicationProperties.SigningIdentity -string "Apple Development" A.xcarchive/Info.plist
           exporta A.xcarchive A && bom=1
           # B: arquivo assinado pelo próprio Xcode
           if [ -z "$bom" ]; then

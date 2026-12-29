@@ -19,6 +19,7 @@ jobs:
           set -o pipefail
           xcodebuild -version
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} | tee build.log | grep -E "error:|ARCHIVE"
+      - run: python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pyjwt==2.10.1 cryptography==45.0.7
       # A chave só existe neste último passo, depois de compilar
       - name: Assinar e enviar
         env:
@@ -26,38 +27,4 @@ jobs:
           KID: ${{ secrets.APPLE_KEY_ID }}
           ISS: ${{ secrets.APPLE_ISSUER_ID }}
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          set -o pipefail
-          if [ -z "$CHAVE" ] || [ -z "$KID" ] || [ -z "$ISS" ] || [ -z "$TEAM" ]; then echo "FALTAM OS SEGREDOS"; exit 1; fi
-          K="$RUNNER_TEMP/AuthKey_$KID.p8"; trap 'rm -f "$K"' EXIT; (umask 077; printf '%s\n' "$CHAVE" > "$K")
-          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS")
-          cp ios/App/App/App.entitlements "$RUNNER_TEMP/e.plist"
-          plutil -insert application-identifier -string "$TEAM.com.vascocanica.rooftopexpress" "$RUNNER_TEMP/e.plist"
-          plutil -insert 'com\.apple\.developer\.team-identifier' -string "$TEAM" "$RUNNER_TEMP/e.plist"
-          plutil -create xml1 o.plist
-          plutil -insert method -string app-store-connect o.plist
-          plutil -insert destination -string export o.plist
-          plutil -insert signingStyle -string automatic o.plist
-          plutil -insert teamID -string "$TEAM" o.plist
-          plutil -insert manageAppVersionAndBuildNumber -bool NO o.plist
-          # exporta, abre o resultado e diz se ficou assinado para a loja
-          exporta(){
-            rm -rf saida ver; xcodebuild -exportArchive -archivePath "$1" -exportOptionsPlist o.plist -exportPath saida "${AUTH[@]}" > exp.log 2>&1 || { echo "== $2: exportação falhou"; grep -E "error:" exp.log | cut -c1-400 | sort -u | head -5; return 1; }
-            unzip -q saida/*.ipa -d ver
-            for f in ver/Payload/App.app ver/Payload/App.app/Frameworks/*; do echo "== $2 $(basename "$f"): $(codesign -dvv "$f" 2>&1 | grep -E "^Authority|^Signature|^TeamId" | head -3 | tr '\n' ' ')"; done
-            codesign -d --entitlements - ver/Payload/App.app 2>/dev/null | grep -A3 -E "applesignin|application-identifier" | tr '\n' ' '; echo
-            codesign -dvv ver/Payload/App.app 2>&1 | grep -q "Authority=.*Distribution" && codesign -d --entitlements - ver/Payload/App.app 2>/dev/null | grep -q applesignin
-          }
-          O=build/App.xcarchive; bom=
-          # A: assinatura provisória só na app, com o direito de entrar com a Apple
-          cp -R $O A.xcarchive; codesign -f -s - --entitlements "$RUNNER_TEMP/e.plist" A.xcarchive/Products/Applications/App.app
-          plutil -p A.xcarchive/Info.plist; plutil -replace ApplicationProperties.Team -string "$TEAM" A.xcarchive/Info.plist; plutil -replace ApplicationProperties.SigningIdentity -string "Apple Development" A.xcarchive/Info.plist
-          exporta A.xcarchive A && bom=1
-          # B: arquivo assinado pelo próprio Xcode
-          if [ -z "$bom" ]; then
-            xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath B.xcarchive -derivedDataPath build/dd DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION=${{ github.run_number }} "${AUTH[@]}" > b.log 2>&1 && exporta B.xcarchive B && bom=1 || grep -E "error:" b.log | cut -c1-400 | sort -u | head
-          fi
-          [ -n "$bom" ] || { echo "SEM ASSINATURA BOA"; exit 1; }
-          mkdir -p ~/.appstoreconnect/private_keys; cp "$K" ~/.appstoreconnect/private_keys/
-          xcrun altool --upload-app -f saida/*.ipa -t ios --apiKey "$KID" --apiIssuer "$ISS" 2>&1 | tail -25; R=${PIPESTATUS[0]}
-          rm -rf ~/.appstoreconnect/private_keys; exit $R
+        run: '"$RUNNER_TEMP/v/bin/python" -u ../ferramentas/app/assinar.py build/App.xcarchive/Products/Applications/App.app'

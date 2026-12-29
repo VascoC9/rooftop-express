@@ -1,12 +1,12 @@
 /* app: anúncios. Um a cada 3 jogos, nunca nos primeiros 10 níveis, e um vídeo opcional para continuar */
 const ADS=(()=>{
-  /* LOJA=true só na versão para a App Store; nos testes usam-se os anúncios de teste da Google, para a conta não ser suspensa */
-  const LOJA=false,APPID='6853532907',FULL=LOJA?'ca-app-pub-1489921809971325/9481178157':'ca-app-pub-3940256099942544/4411468910',GIFT=LOJA?'ca-app-pub-1489921809971325/8251856968':'ca-app-pub-3940256099942544/1712485313',EVERY=3,CALM=10;
+  /* a app diz se é a versão da App Store; nos testes usam-se os anúncios de teste da Google, para a conta não ser suspensa */
+  let LOJA=false;const APPID='6853532907',FULL=()=>LOJA?'ca-app-pub-1489921809971325/9481178157':'ca-app-pub-3940256099942544/4411468910',GIFT=()=>LOJA?'ca-app-pub-1489921809971325/8251856968':'ca-app-pub-3940256099942544/1712485313',EVERY=3,CALM=10;
   const TX={en:['Watch a video and carry on','Carry on with 1 life'],pt:['Ver um vídeo e continuar','Continuar com 1 vida'],es:['Ver un vídeo y continuar','Continuar con 1 vida'],fr:['Voir une vidéo et continuer','Continuer avec 1 vie'],ko:['동영상 보고 이어하기','목숨 1개로 이어하기'],ja:['動画を見て続ける','ライフ1で続ける'],zh:['看视频继续玩','用1条命继续']};
   const C_=self.Capacitor,on=!!C_?.nativePromise,call=(m,o={})=>C_.nativePromise('AdMob',m,o),hear=(e,f)=>C_.nativeCallback('AdMob','addListener',{eventName:e},f);
   const owned=()=>!!M.paid,gifted=()=>(M.adf||0)>Date.now(),paid=()=>owned()||gifted(),ready={full:false,gift:false};let allowed=false,busy=false,won=false,end=null,choice=false,heard=false,why='';
   const PV={en:['Ad choices','Privacy'],pt:['Escolha dos anúncios','Privacidade'],es:['Elección de anuncios','Privacidad'],fr:['Choix des publicités','Confidentialité'],ko:['광고 선택','개인정보'],ja:['広告の選択','プライバシー'],zh:['广告选择','隐私']};
-  const load=async k=>{if(!allowed||paid()&&k==='full'||ready[k])return;try{await call(k==='full'?'prepareInterstitial':'prepareRewardVideoAd',{adId:k==='full'?FULL:GIFT,npa:true});ready[k]=true;if(k==='gift')offer()}catch{setTimeout(()=>load(k),60000)}};
+  const load=async k=>{if(!allowed||paid()&&k==='full'||ready[k])return;try{await call(k==='full'?'prepareInterstitial':'prepareRewardVideoAd',{adId:k==='full'?FULL():GIFT(),npa:true});ready[k]=true;if(k==='gift')offer()}catch{setTimeout(()=>load(k),60000)}};
   const done=()=>{const f=end;end=null;busy=false;ac?.resume?.();f?.()};
   /* mostra e só devolve o jogo quando o anúncio fecha */
   const play=(k,f)=>{busy=true;won=false;ready[k]=false;end=()=>{f(won);load(k)};ac?.suspend?.();call(k==='full'?'showInterstitial':'showRewardVideoAd').catch(()=>{if(end)done()})};
@@ -29,12 +29,14 @@ const ADS=(()=>{
   const shop=m=>C_.nativePromise('Compras',m,{}),bt=i=>(BUY[M.lang]||BUY.en)[i];let price='',said=0;
   const own=p=>{p=!!p;if(owned()===p)return;if(p)M.paid=true;else delete M.paid;keep();said=0;legal();offer();ensure()};
   const cost=async()=>{if(price||owned())return;try{price=(await shop('preco')).preco||'';legal();offer()}catch{}};
-  async function open_shop(){if(!on)return;C_.nativeCallback('Compras','addListener',{eventName:'mudou'},d=>own(d?.paid));try{own((await shop('estado')).paid)}catch{}cost()}
+  /* versão nova do jogo: dizer que esta arrancou bem e procurar a próxima */
+  async function hello(){if(!on)return;try{const z=await C_.nativePromise('Novidades','estado',{});LOJA=z.loja===true;self.VER=z.build+' · '+z.n;setTimeout(()=>C_.nativePromise('Novidades','pronto',{}).catch(()=>{}),4000);if(view==='set')profile()}catch{}}
+  async function open_shop(){await hello();if(!on)return;C_.nativeCallback('Compras','addListener',{eventName:'mudou'},d=>own(d?.paid));try{own((await shop('estado')).paid)}catch{}cost()}
   const deal=async(m,b)=>{if(busy)return;busy=true;said=0;b.disabled=true;try{const z=await shop(m);if(m==='comprar'){if(z.fim==='ok')own(true);else if(z.fim==='espera')said=4}else if(z.paid)own(true);else said=6}catch(e){if(e?.code!=='cancel')said=5}b.disabled=false;busy=false;legal();offer()};
   function store(q){let d=$('by');if(!d){d=document.createElement('div');d.id='by'}q.append(d);d.innerHTML=owned()?`<p class="ok">✓ ${bt(3)}</p>`:`${gifted()?`<p class="ok">✓ ${iv(4,till())}</p>`:''}${price?`<button class="go y" id="bb">${bt(0)} · ${price}</button><p>${bt(1)}</p><button id="br">${bt(2)}</button><p role="status">${said?bt(said):''}</p>`:''}<button class="go" id="bv">🎁 ${askf()}</button>`;if($('bv'))$('bv').onclick=pals;
     if($('bb'))$('bb').onclick=()=>deal('comprar',$('bb'));if($('br'))$('br').onclick=()=>deal('restaurar',$('br'))}
   /* convites: quem traz um amigo novo ganha dias sem anúncios quando ele chega ao nível 5; as contas são feitas no servidor */
-  const LINK=LOJA?'https://apps.apple.com/app/id'+APPID:'https://rooftop-express.netlify.app';
+  const LINK=()=>LOJA?'https://apps.apple.com/app/id'+APPID:'https://rooftop-express.netlify.app';
   const INV={en:['Bring a new friend. When they finish 5 levels, you get 5 days without ads. Each extra friend gives you 2 more days, up to 14 a month.','Your friend made it!','{0} days without ads','Good company','No ads until {0}','Come play Rooftop Express with me!\n{1}\nThen add me with my friend code: {0}','Bring a new friend who finishes 5 levels. It doesn’t count towards Platinum.'],
     pt:['Traz um amigo novo. Quando ele acabar 5 níveis, ganhas 5 dias sem anúncios. Cada amigo a mais dá-te 2 dias, até 14 por mês.','O teu amigo chegou lá!','{0} dias sem anúncios','Bem acompanhado','Sem anúncios até {0}','Joga Rooftop Express comigo!\n{1}\nDepois adiciona-me com o meu código de amigo: {0}','Traz um amigo novo que acabe 5 níveis. Não conta para a Platina.'],
     es:['Trae a un amigo nuevo. Cuando termine 5 niveles, ganas 5 días sin anuncios. Cada amigo más te da 2 días, hasta 14 al mes.','¡Tu amigo lo ha logrado!','{0} días sin anuncios','Bien acompañado','Sin anuncios hasta el {0}','¡Juega a Rooftop Express conmigo!\n{1}\nLuego añádeme con mi código de amigo: {0}','Trae a un amigo nuevo que termine 5 niveles. No cuenta para el Platino.'],
@@ -47,7 +49,7 @@ const ADS=(()=>{
   self.IVD=n=>iv(2,n);self.ONLIVE=z=>{const was=M.invd,add=z.days-(was??z.days);M.adf=z.secs?Date.now()+z.secs*1000:0;M.inv=z.friends;M.invd=z.days;keep();if(add>0){toasts.push([10,iv(1),owned()?BOARD.px(6):iv(2,add)]);toast()}award();legal();offer();ensure()};
   const why_=()=>owned()?t('codep'):iv(0),tease=()=>!on||paid()?'':`<small>${askf()}</small>`,pals=()=>{wake();if(M.pl?.nick)BOARD.add();else $('ent').onclick()};
   const hint=()=>{if(on&&!M.hf&&!paid()&&!M.inv&&CITY.reduce((q,_,i)=>q+either(i),0)>=8){M.hf=1;keep();toasts.push([10,BOARD.px(0),askf()]);toast()}};
-  const invite=code=>iv(5,code,LINK);
+  const invite=code=>iv(5,code,LINK());
   /* definições: privacidade e mudar a escolha dos anúncios */
   function legal(){const q=$('set');if(!on||!q)return;store(q);let d=$('pv');if(!d){d=document.createElement('div');d.id='pv'}q.append(d);const x=PV[M.lang]||PV.en;d.innerHTML=`${choice&&!paid()?`<button id="pa">${x[0]}</button>`:''}<a href="https://rooftop-express.netlify.app/privacidade.html${M.lang==='pt'?'':'#en'}" target="_blank" rel="noopener">${x[1]}</a>`;
     if($('pa'))$('pa').onclick=async()=>{const b=$('pa');b.disabled=true;try{await call('showPrivacyOptionsForm');ready.full=ready.gift=false;await ready_(await ask())}catch{}if($('pa'))$('pa').disabled=false}}

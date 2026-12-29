@@ -28,9 +28,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 /// Ecrã do jogo: junta o login (Google numa janela segura do sistema, Apple com o botão nativo).
 class GameViewController: CAPBridgeViewController {
+    /// Se já houver uma versão mais nova do jogo guardada, abre essa.
+    override func instanceDescriptor() -> InstanceDescriptor {
+        #if DEBUG
+        if let a = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("site:") }), let u = URL(string: String(a.dropFirst(5))) { Novidades.site = u }
+        #endif
+        let d = super.instanceDescriptor()
+        if let p = Novidades.pasta() { d.appLocation = p }
+        return d
+    }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(EntrarPlugin())
         bridge?.registerPluginInstance(ComprasPlugin())
+        bridge?.registerPluginInstance(NovidadesPlugin())
         #if DEBUG
         verifica()
         #endif

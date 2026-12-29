@@ -46,6 +46,7 @@ r('</style>\n<script>\n/* app: vib','''</style>\n<script>
 /* app: vib''')
 r('const hot=self.claude?.hot;',open('ads.js').read()+'const hot=self.claude?.hot;')
 os.makedirs('www',exist_ok=True); open('www/index.html','w').write(s)
+import time; json.dump({'n':int(time.strftime('%y%m%d%H%M')),'api':1},open('www/jogo.json','w')) # número desta versão do jogo e o que precisa da parte do iPhone
 env={**os.environ,'PATH':os.getcwd()+'/node_modules/.bin:'+os.environ['PATH']}
 subprocess.run(['npx','cap','sync','ios'],env=env,check=True,stdout=subprocess.DEVNULL)
 A='ios/App/App/'

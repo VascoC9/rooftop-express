@@ -1,6 +1,6 @@
 # Assina a app na nuvem da Apple e envia-a para o TestFlight. Só corre quando é pedida.
 name: Enviar para o TestFlight
-on: { workflow_dispatch: { inputs: { mac: { type: choice, options: [macos-26, macos-26-intel], default: macos-26-intel } } } }
+on: { workflow_dispatch: { inputs: { mac: { type: choice, options: [macos-26, macos-26-intel], default: macos-26-intel }, loja: { type: boolean, default: false, description: Versão para a App Store (anúncios verdadeiros) } } } }
 concurrency: { group: testflight, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
@@ -13,8 +13,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: npm ci
-      - run: perl -pi -e 's/self\.VER\|\|..\)/self.VER||"${{ github.run_number }}")/' www/index.html && grep -c 'self.VER||"${{ github.run_number }}"' www/index.html
       - run: npx cap sync ios
+      - if: inputs.loja
+        run: /usr/libexec/PlistBuddy -c 'Set :Loja true' ios/App/App/Info.plist && /usr/libexec/PlistBuddy -c 'Print :Loja' ios/App/App/Info.plist | grep true
       - name: Compilar
         run: |
           set -o pipefail

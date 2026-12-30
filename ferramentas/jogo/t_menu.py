@@ -6,7 +6,7 @@ with P() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']);s=open('/home/claude/app/www/index.html',encoding='utf8').read();a='const hot=self.claude?.hot;';open('tp.html','w').write(s.replace(a,"self.EV=c=>eval(c);"+a));O=[]
     def novo(w,h,l='pt',nick='Vasco',done=30):
         x=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2);x.route('https://qrmeyouovtpmiqkxzceu.supabase.co/**',net);g=x.new_page();g.on('pageerror',lambda e:print('ERR',str(e)[:300]));g.goto('file:///home/claude/liu/tp.html')
-        d=dict(lang=l,tut=done>0,done={str(i):3 for i in range(1,done+1)},seen={},rec={},tro={**{k+str(i):1 for k in 'cs' for i in range(3)},'p0':1,'g':1} if done else {},gv=1,hf=1)
+        d=dict(lang=l,tut=done>0,done={str(i):3 for i in range(1,done+1)},seen={},rec={},tro={**{k+str(i):1 for k in 'cs' for i in range(3)},'p0':1,'g':1} if done else {},gv=1,hf=1,fe='ano2027')
         if nick:d.update(pl=dict(nick=nick,cc='PT',code='RX-FC9KEW'),ses=dict(a='A',r='R',x=9e15),goo=True)
         g.evaluate("m=>localStorage.setItem('liu',m)",json.dumps(d));g.reload();g.wait_for_timeout(700);g.evaluate("EV('toasts=[];toastT=1;$(\"toast\").style.display=\"none\"')");return g
     def foto(g,w,h):g.screenshot(path='/tmp/x.png');O.append(Image.open('/tmp/x.png').convert('RGB').resize((round(w*640/h),640)))

@@ -19,7 +19,7 @@ with P() as p:
     n=[]
     def foto():f=f'am{len(n)}.png';g.screenshot(path=f);n.append(f)
     x=b.new_context(viewport={'width':393,'height':852},device_scale_factor=2);x.route('https://qrmeyouovtpmiqkxzceu.supabase.co/**',net);g=x.new_page();g.on('pageerror',lambda e:print('ERR',str(e)[:300]));g.add_init_script(F);g.goto('file:///home/claude/app/tt.html')
-    g.evaluate("m=>localStorage.setItem('liu',m)",json.dumps(dict(lang='pt',tut=True,done={str(i):3 for i in range(1,9)},seen={'faro':1},rec={},tro={},pl=dict(nick='Vasco',cc='PT',code='RX-FC9KEW'),ses=dict(a='A',r='R',x=9e15),goo=True)));g.reload();g.wait_for_timeout(8000)
+    g.evaluate("m=>localStorage.setItem('liu',m)",json.dumps(dict(fe='ano2027',lang='pt',tut=True,done={str(i):3 for i in range(1,9)},seen={'faro':1},rec={},tro={},pl=dict(nick='Vasco',cc='PT',code='RX-FC9KEW'),ses=dict(a='A',r='R',x=9e15),goo=True)));g.reload();g.wait_for_timeout(8000)
     print('sync',[c for c in calls if c[0]=='sync'][:2])
     g.evaluate("document.querySelector('#rank').click()");g.wait_for_timeout(500);foto();g.click('#bi');g.wait_for_timeout(300);foto()
     g.fill('#fc','RX-ZZZZZZ');g.click('#nk');g.wait_for_timeout(200);print('errado:',g.inner_text('#fe'))

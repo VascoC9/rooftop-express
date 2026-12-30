@@ -212,3 +212,40 @@ zh=['至{0}','节日期间，所有城市都有一种物品换成“{0}”。送
 if __name__=='__main__':
     L=['en','pt','es','fr','ko','ja','zh'];print(len(F));assert all(sorted(v)==sorted(L) and all(len(x)==3 for x in v.values()) for v in F.values())
     print({l:max(len(v[l][0]) for v in F.values()) for l in L},{l:max(len(v[l][2]) for v in F.values()) for l in L},{len(v) for v in UI.values()})
+
+# início das estações
+F['primavera']=dict(
+en=('Spring','Flower basket','Around 20 March, day and night last almost the same. From then on, in the northern half of the world, days are longer than nights.'),
+pt=('Primavera','Cesto de flores','Por volta de 20 de março, o dia e a noite duram quase o mesmo. A partir daí, no hemisfério norte, os dias são maiores do que as noites.'),
+es=('Primavera','Cesta de flores','Hacia el 20 de marzo, el día y la noche duran casi lo mismo. A partir de ahí, en el hemisferio norte, los días son más largos que las noches.'),
+fr=('Printemps','Panier de fleurs','Vers le 20 mars, le jour et la nuit durent presque autant. Ensuite, dans l’hémisphère nord, les jours sont plus longs que les nuits.'),
+ko=('봄','꽃바구니','3월 20일 무렵에는 낮과 밤의 길이가 거의 같아요. 그 뒤로 북반구에서는 낮이 밤보다 길어져요.'),
+ja=('春','花かご','3月20日ごろ、昼と夜の長さがほぼ同じになります。そのあと北半球では、昼のほうが夜より長くなります。'),
+zh=('春天','花篮','3 月 20 日前后，昼夜几乎等长。此后在北半球，白天比黑夜更长。'))
+F['verao']=dict(
+en=('Summer','Watermelon','Around 21 June, the northern half of the world has its longest day of the year. North of the Arctic Circle, the sun doesn’t set at all.'),
+pt=('Verão','Melancia','Por volta de 21 de junho é o dia mais longo do ano no hemisfério norte. A norte do Círculo Polar Ártico, o sol nem chega a pôr-se.'),
+es=('Verano','Sandía','Hacia el 21 de junio llega el día más largo del año en el hemisferio norte. Al norte del Círculo Polar Ártico, el sol ni siquiera se pone.'),
+fr=('Été','Pastèque','Vers le 21 juin, c’est le jour le plus long de l’année dans l’hémisphère nord. Au nord du cercle polaire arctique, le soleil ne se couche même pas.'),
+ko=('여름','수박','6월 21일 무렵은 북반구에서 낮이 가장 긴 날이에요. 북극권 북쪽에서는 해가 아예 지지 않아요.'),
+ja=('夏','スイカ','6月21日ごろは、北半球で一年でいちばん昼が長い日。北極圏より北では、太陽が沈みません。'),
+zh=('夏天','西瓜','6 月 21 日前后是北半球一年中白天最长的一天。在北极圈以北，太阳整天都不落下。'))
+F['outono']=dict(
+en=('Autumn','Grapes','Around 22 September, day and night are almost equal again. It’s grape harvest time, and on some Douro farms in Portugal they still tread the grapes barefoot.'),
+pt=('Outono','Uvas','Por volta de 22 de setembro, o dia e a noite voltam a durar quase o mesmo. É tempo de vindimas e, nalgumas quintas do Douro, ainda se pisam as uvas com os pés.'),
+es=('Otoño','Uvas','Hacia el 22 de septiembre, el día y la noche vuelven a durar casi lo mismo. Es tiempo de vendimia y, en algunas fincas del Duero portugués, aún se pisa la uva con los pies.'),
+fr=('Automne','Raisin','Vers le 22 septembre, le jour et la nuit durent de nouveau presque autant. C’est le temps des vendanges et, dans certains domaines du Douro, au Portugal, on foule encore le raisin aux pieds.'),
+ko=('가을','포도','9월 22일 무렵 낮과 밤의 길이가 다시 거의 같아져요. 포도를 따는 때로, 포르투갈 도루의 몇몇 농장에서는 아직도 발로 포도를 밟아요.'),
+ja=('秋','ぶどう','9月22日ごろ、昼と夜の長さがふたたびほぼ同じに。ぶどうの収穫期で、ポルトガルのドウロには今も足でぶどうを踏む農園があります。'),
+zh=('秋天','葡萄','9 月 22 日前后，昼夜再次几乎等长。这是采收葡萄的时节，在葡萄牙杜罗河谷的一些庄园，人们至今仍赤脚踩葡萄。'))
+# 1: explicação; 7: já passou; 8: passaporte; 9: em todo o lado; 10-12: desligar a troca
+_n={
+'en':['During the festival, “{0}” replaces one of the objects there. Deliver {1} to win the stamp.','Deliver {0} next time to win this stamp.','One stamp for each festival. New ones show up here when they begin.','In every city','Festival objects','During festivals, one object changes','The swap is off: you’ll see the usual object, and it still counts for the stamp ({0}).'],
+'pt':['Durante a festa, “{0}” toma aí o lugar de um dos objetos. Entrega {1} para ganhares o carimbo.','Entrega {0} na próxima vez para ganhares este carimbo.','Um carimbo por cada festa. As próximas aparecem aqui quando começarem.','Em todas as cidades','Objetos das festas','Nas festas, um dos objetos muda','A troca está desligada: vês o objeto do costume e ele conta na mesma para o carimbo ({0}).'],
+'es':['Durante la fiesta, «{0}» sustituye allí a uno de los objetos. Entrega {1} para ganar el sello.','Entrega {0} la próxima vez para ganar este sello.','Un sello por cada fiesta. Las próximas aparecerán aquí cuando empiecen.','En todas las ciudades','Objetos de las fiestas','En las fiestas, uno de los objetos cambia','El cambio está desactivado: verás el objeto de siempre y también cuenta para el sello ({0}).'],
+'fr':['Pendant la fête, « {0} » y remplace un des objets. Livres-en {1} pour gagner le tampon.','Livres-en {0} la prochaine fois pour gagner ce tampon.','Un tampon par fête. Les prochaines apparaîtront ici quand elles commenceront.','Dans toutes les villes','Objets des fêtes','Pendant les fêtes, un des objets change','L’échange est désactivé : tu vois l’objet habituel et il compte aussi pour le tampon ({0}).'],
+'ko':['축제 동안 그곳에서는 물건 하나가 ‘{0}’(으)로 바뀌어요. {1}개를 배달하면 도장을 받아요.','다음 축제 때 {0}개를 배달하면 이 도장을 받아요.','축제마다 도장 하나. 새 축제는 시작되면 여기에 나타나요.','모든 도시에서','축제 물건','축제 동안 물건 하나가 바뀌어요','바꾸기가 꺼져 있어요. 원래 물건이 보이고, 그래도 도장에 포함돼요 ({0}개).'],
+'ja':['お祭りのあいだ、そこでは仲間のひとつが「{0}」に変わります。{1}個届けるとスタンプがもらえます。','次のお祭りで{0}個届けると、このスタンプがもらえます。','お祭りごとにスタンプひとつ。新しいお祭りは、始まるとここに現れます。','すべての街で','お祭りのアイテム','お祭りのあいだ、ひとつが変わります','変更はオフです。いつものアイテムのままで、スタンプにも数えられます（{0}個）。'],
+'zh':['节日期间，那里有一种物品会换成“{0}”。送达 {1} 个即可获得印章。','下次节日送达 {0} 个即可获得这枚印章。','每个节日一枚印章。新的节日开始后会出现在这里。','所有城市','节日物品','节日期间，有一种物品会改变','替换已关闭：你会看到平时的物品，同样计入印章（{0} 个）。']}
+for l in UI:
+    n=_n[l];UI[l][1]=n[0];UI[l][7]=n[1];UI[l][8]=n[2];UI[l]+=n[3:]

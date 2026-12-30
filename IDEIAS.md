@@ -7,6 +7,7 @@
 - Modos por tempo limitado.
 - Mais razões para voltar todos os dias e para convidar.
 
-### Festas do mundo (feito, v46)
-25 festas por ano em `ferramentas/jogo/festas_txt.py` (textos) e `festas_des.js` (desenhos); datas em v46.py. As da lua estão até 2030.
-Ideias a seguir: modo por tempo limitado em algumas festas, regra própria, cenário próprio.
+### Festas (v46 e v47)
+17 por ano, cada uma só onde se festeja (`WH` em v46.py). Podem decorrer duas ao mesmo tempo em países diferentes. No passaporte só aparecem as que já começaram.
+Textos e desenhos já prontos para quando houver esses países: Eid, Holi, Hanami, Songkran, Tanabata, Festa do Inhame, Festa da Lua, Diwali, Dia dos Mortos, Festa da Flor.
+Modo de teste (só TestFlight): 5 toques no título Opções abre tudo sem guardar nada.

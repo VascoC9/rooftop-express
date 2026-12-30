@@ -1,5 +1,5 @@
 // guarda o jogo no telemóvel para abrir sem internet
-const V='rx-5e1273b1',F=['./'];
+const V='rx-b85d5202',F=['./'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^(liu|rx)-/.test(x)&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||/\.(png|webmanifest)$/.test(new URL(e.request.url).pathname))return; // ícones: sempre direto do site

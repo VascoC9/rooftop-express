@@ -28,7 +28,7 @@ s,n=re.subn(r"  const canGoogle=async.*?\n  async function back\(\)\{.*?\n(?=  f
 s,n=re.subn(r"    if\(NET\)\{const z=\$\('gz'\);if\(M\.goo\).*?\n.*?\.catch\(\(\)=>\{\}\)\}\n","    if(NET)doors(why);\n",s,flags=re.S); assert n==1
 r('</style>\n<script>\n/* app: vib','#ci .go.w,#ci .go.k{width:100%;margin-top:10px;font:600 18px/1.2 -apple-system,system-ui,sans-serif}#ci .go.k{background:#000;color:#fff;box-shadow:0 0 0 1px #ffffff40}\n</style>\n<script>\n/* app: vib')
 # convites a amigos (só na app)
-r("TRO.push({id:'plat',m:3,n:TRO.length,v:()=>TRO.filter(q=>q.m<3&&M.tro?.[q.id]).length});","TRO.push({id:'plat',m:3,n:TRO.length,v:()=>TRO.filter(q=>q.m<3&&q.id!=='inv'&&M.tro?.[q.id]).length});TRO.splice(-1,0,{id:'inv',m:1,n:1,v:()=>M.inv||0});")
+r("TRO.push({id:'plat',m:3,n:TRO.length,v:()=>TRO.filter(q=>q.m<3&&q.id!=='wk'&&M.tro?.[q.id]).length});","TRO.push({id:'plat',m:3,n:TRO.length,v:()=>TRO.filter(q=>q.m<3&&q.id!=='wk'&&q.id!=='inv'&&M.tro?.[q.id]).length});TRO.splice(-1,0,{id:'inv',m:1,n:1,v:()=>M.inv||0});")
 r("tname=q=>","tname=q=>q.id==='inv'?ADS.iv(3):")
 r("tdesc=q=>","tdesc=q=>q.id==='inv'?ADS.iv(6):")
 r("const m=t('sharet',code);","const m=ADS.invite(code);")

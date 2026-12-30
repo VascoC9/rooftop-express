@@ -17,6 +17,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
+    /// Às vezes o iPhone deixa a página convencida de que está escondida e ela para de desenhar e de tocar: volta a pô-la no ecrã.
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        for t in [0.8, 3.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + t) { [weak self] in
+                guard scene.activationState == .foregroundActive, let w = self?.window, let vc = w.rootViewController as? CAPBridgeViewController, vc.presentedViewController == nil else { return }
+                vc.webView?.evaluateJavaScript("document.hidden") { r, _ in
+                    guard r as? Bool == true, w.rootViewController === vc, vc.presentedViewController == nil else { return }
+                    w.rootViewController = nil
+                    w.rootViewController = vc
+                }
+            }
+        }
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }

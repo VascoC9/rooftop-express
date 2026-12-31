@@ -29,8 +29,10 @@ const poke=()=>{if(hushed)return;if(APP&&acBad&&!muted()&&performance.now()-acT>
     r("const cityOpen=i=>TEST||","const cityOpen=i=>TEST||UNL||");r("const open=l=>{if(TEST)return true;","const open=l=>{if(TEST||UNL)return true;")
     r("mayOpen=()=>TEST||","mayOpen=()=>TEST||UNL||")
     r("async function sync(){if(","async function sync(){if(UNL||");r("function post(){soon();if(","function post(){if(UNL)return;soon();if(")
-    r("const spk=()=>{","let taps=[];addEventListener('click',e=>{if(!self.TESTER||!e.target.closest?.('#ot'))return;const n=Date.now();taps=[...taps.filter(q=>n-q<3000),n];if(taps.length<5)return;taps=[];if(UNL){location.reload();return}UNL=true;toasts.push([10,'Modo de teste','Tudo aberto, nada fica guardado']);toast()},true);\nconst spk=()=>{")
+    r("const spk=()=>{","let taps=[];addEventListener('pointerup',e=>{if(!self.TESTER||!e.target.closest?.('#ot'))return;const n=Date.now();taps=[...taps.filter(q=>n-q<3000),n];if(taps.length<5)return;taps=[];if(UNL){location.reload();return}UNL=true;toasts.push([10,'Modo de teste','Tudo aberto, nada fica guardado']);toast()},true);\nconst spk=()=>{")
     r("},c,v,to,...(z===undefined?{}:{z})})","},fs:1,c,v,to,...(z===undefined?{}:{z})})")
+    # tocar duas vezes nunca faz zoom, em nenhuma página
+    r("</style>\n<section id=\"start\"",":where(*){touch-action:manipulation}#ot{-webkit-user-select:none;user-select:none}\n</style>\n<section id=\"start\"")
     # mapa: Espanha
     r("[224,420]","[186,421]")
     return s

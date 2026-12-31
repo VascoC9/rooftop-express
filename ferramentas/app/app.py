@@ -8,7 +8,7 @@ def r(a,b):
     assert s.count(a)==1,(s.count(a),a[:70]); s=s.replace(a,b)
 s,n=re.subn(r"<script>if\('serviceWorker'.*?</script>\n?","",s); assert n==1
 s,n=re.subn(r'<link rel="(apple-touch-icon|icon|manifest)"[^>]*>\n',"",s); assert n==3
-r('content="width=device-width,initial-scale=1"','content="width=device-width,initial-scale=1,viewport-fit=cover"')
+r('content="width=device-width,initial-scale=1"','content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"')
 r("const at=e=>({x:e.clientX/K,y:e.clientY/K})","const at=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/K,y:(e.clientY-b.top)/K}}")
 r("</head>" if "</head>" in s else "<body>","""<style>
 /* app: o jogo fica abaixo da câmara e do relógio */

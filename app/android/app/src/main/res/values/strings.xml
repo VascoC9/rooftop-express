@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rooftop Express</string>
+    <string name="title_activity_main">Rooftop Express</string>
+    <string name="package_name">com.vascocanica.rooftopexpress</string>
+    <string name="custom_url_scheme">com.vascocanica.rooftopexpress</string>
+</resources>

@@ -10,7 +10,7 @@ android {
         // número da build e versão para o Google Play (anúncios verdadeiros) vêm do GitHub
         versionCode((project.findProperty('numero') ?: '1').toInteger())
         buildConfigField 'boolean', 'LOJA', project.findProperty('loja') == 'true' ? 'true' : 'false'
-        manifestPlaceholders = [admob: project.findProperty('admob') ?: 'ca-app-pub-3940256099942544~3347511713']
+        manifestPlaceholders = [admob: 'ca-app-pub-1489921809971325~4421698256']
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

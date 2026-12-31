@@ -11,7 +11,8 @@ def api(m, p, corpo=None, mole=False):
         t = f'ERRO {m} {p[:90]}: {e.code} {e.read().decode()[:700]}'
         if mole: print(t); return None
         raise SystemExit(t)
-v = next(x for x in api('GET', f'v1/apps/{APP}/appStoreVersions')['data'] if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')); V = v['id']
+TV = api('GET', f'v1/apps/{APP}/appStoreVersions')['data']
+v = TV[0] if args[0] == 'ver' else next(x for x in TV if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')); V = v['id']
 if args[0] == 'build':
     b = api('GET', f'v1/builds?filter[app]={APP}&filter[version]={args[1]}')['data'][0]; print('build', b['attributes']['version'], b['attributes']['processingState'])
     api('PATCH', f'v1/appStoreVersions/{V}', {'data': {'type': 'appStoreVersions', 'id': V, 'attributes': {'releaseType': 'MANUAL'}, 'relationships': {'build': {'data': {'type': 'builds', 'id': b['id']}}}}})

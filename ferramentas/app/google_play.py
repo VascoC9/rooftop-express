@@ -10,7 +10,15 @@ def certo(r):
     if r.status_code >= 300: sys.exit(f'{r.request.method} {r.url.split("?")[0][-90:]}: {r.status_code} {r.text[:600]}')
     return r.json() if r.text.strip() else {}
 t = certo(requests.post('https://oauth2.googleapis.com/token', data={'grant_type': 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'assertion': jwt.encode({'iss': k['client_email'], 'scope': 'https://www.googleapis.com/auth/androidpublisher', 'aud': 'https://oauth2.googleapis.com/token', 'iat': n, 'exp': n + 3000}, k['private_key'], algorithm='RS256')}))['access_token']
-s = requests.Session(); s.headers['Authorization'] = 'Bearer ' + t
+s = requests.Session(); s.mount('https://', requests.adapters.HTTPAdapter(max_retries=requests.adapters.Retry(total=5, backoff_factor=2, status_forcelist=[500, 502, 503], allowed_methods=None, raise_on_status=False))); s.headers['Authorization'] = 'Bearer ' + t
+if sys.argv[1] == 'diagnostico':
+    def d(n, r): print(n, r.status_code, ' '.join(r.text.split())[:260], flush=True)
+    i = s.post(A + '/edits', json={}).json()['id']; d('gravar sem mudar nada', s.post(f'{A}/edits/{i}:validate'))
+    i = s.post(A + '/edits', json={}).json()['id']; d('contacto', s.get(f'{A}/edits/{i}/details')); m = re.fullmatch(r'NOME\n(.*?)\n\nDESCRICAO CURTA\n(.*?)\n\nDESCRICAO COMPLETA\n(.*)', open(L + '/pt-PT/textos.txt', encoding='utf8').read(), re.S)
+    d('texto pt', s.put(f'{A}/edits/{i}/listings/pt-PT', json={'language': 'pt-PT', 'title': m[1].strip(), 'shortDescription': m[2].strip(), 'fullDescription': m[3].strip()})); d('validar texto', s.post(f'{A}/edits/{i}:validate'))
+    d('ler compras', s.get(A + '/oneTimeProducts')); d('converter', s.post(A + '/pricing:convertRegionPrices', json={'price': {'currencyCode': 'EUR', 'units': '1', 'nanos': 620000000}}))
+    d('ler assinaturas', s.get(A + '/subscriptions')); d('comentários', s.get(A + '/reviews')); d('testers', s.get(f'{A}/edits/{i}/testers/internal'))
+    sys.exit()
 if sys.argv[1] in ('compra', 'ver-compra'):
     ID = P + '.semanuncios'
     if sys.argv[1] == 'compra':

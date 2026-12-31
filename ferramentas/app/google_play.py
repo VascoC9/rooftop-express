@@ -14,7 +14,7 @@ s = requests.Session(); s.headers['Authorization'] = 'Bearer ' + t
 e = certo(s.post(A + '/edits', json={}))['id']; E, V = f'{A}/edits/{e}', f'{U}/edits/{e}'
 def fecha():
     r = s.post(E + ':commit')
-    if r.status_code >= 300 and 'changesNotSentForReview' in r.text: r = s.post(E + ':commit', params={'changesNotSentForReview': 'true'})
+    if r.status_code >= 300: print('commit', r.status_code, r.text[:300]); print('validar', s.post(E + ':validate').text[:500]); r = s.post(E + ':commit', params={'changesNotSentForReview': 'true'})
     certo(r); print('gravado')
 if sys.argv[1] == 'ver':
     for x in certo(s.get(E + '/listings')).get('listings', []): print(x['language'], x['title'], '|', x.get('shortDescription'), '|', len(x.get('fullDescription', '')), *(f"{c}:{len(certo(s.get(f'{E}/listings/{x['language']}/{c}')).get('images', []))}" for c in ('icon', 'featureGraphic', 'phoneScreenshots', 'sevenInchScreenshots', 'tenInchScreenshots')))

@@ -1,6 +1,6 @@
 Hello,
 
-Thank you for reviewing Rooftop Express. The app is complete and ready for customers. Build 21 also adds clearer tools to block players and report names.
+Thank you for reviewing Rooftop Express. The app is complete and ready for customers. We also uploaded build 21, which adds tools to block players and report names.
 
 1. SCREEN RECORDING
 Attached, captured on a physical iPhone. It starts with launching the app and shows a game, creating a player, Sign in with Apple, the leaderboard with Block player and Report name, the Remove ads purchase, and deleting the player.

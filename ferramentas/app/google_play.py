@@ -24,6 +24,7 @@ elif sys.argv[1] == 'linguas':
         l = f.split('/')[-2]; m = re.fullmatch(r'NOME\n(.*?)\n\nDESCRICAO CURTA\n(.*?)\n\nDESCRICAO COMPLETA\n(.*)', open(f, encoding='utf8').read(), re.S)
         certo(s.put(f'{E}/listings/{l}', json={'language': l, 'title': m[1].strip(), 'shortDescription': m[2].strip(), 'fullDescription': m[3].strip()}))
         for c, g in (('icon', [L + '/icone.png']), ('featureGraphic', [L + '/capa.png']), ('phoneScreenshots', sorted(glob.glob(f'{L}/{l}/telemovel/*'))), ('sevenInchScreenshots', sorted(glob.glob(f'{L}/{l}/tablet/*'))), ('tenInchScreenshots', sorted(glob.glob(f'{L}/{l}/tablet/*')))):
+            if len(certo(s.get(f'{E}/listings/{l}/{c}')).get('images', [])) == len(g) and 'tudo' not in sys.argv: continue  # já lá está
             certo(s.delete(f'{E}/listings/{l}/{c}'))
             for i in g: certo(s.post(f'{V}/listings/{l}/{c}', params={'uploadType': 'media'}, data=open(i, 'rb').read(), headers={'Content-Type': 'image/png' if i.endswith('png') else 'image/jpeg'}))
         print(l, 'pronta', flush=True)

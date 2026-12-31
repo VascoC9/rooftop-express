@@ -32,6 +32,7 @@ r("TRO.push({id:'plat',m:3,n:TRO.length,v:()=>TRO.filter(q=>q.m<3&&q.id!=='wk'&&
 r("tname=q=>","tname=q=>q.id==='inv'?ADS.iv(3):")
 r("tdesc=q=>","tdesc=q=>q.id==='inv'?ADS.iv(6):")
 r("const m=t('sharet',code);","const m=ADS.invite(code);")
+r("try{if(navigator.share)","try{if(self.Capacitor?.getPlatform?.()==='android')await self.Capacitor.nativePromise('Entrar','partilhar',{texto:m});else if(navigator.share)")
 r("<p>${t('codep')}</p>","<p>${ADS.why_()}</p>")
 r("$('bi').textContent=px(0);","$('bi').innerHTML=px(0)+ADS.tease();")
 r('</style>\n<script>\n/* app: vib','#bi small{display:block;font:700 14px/1.2 var(--body);margin-top:2px}#by #bv{width:100%;margin-top:12px;font-size:17px;line-height:1.2}\n</style>\n<script>\n/* app: vib')

@@ -1,1 +1,1 @@
-{"appId":"com.vascocanica.rooftopexpress","appName":"Rooftop Express","webDir":"www","backgroundColor":"#0a2a33","ios":{"contentInset":"never","backgroundColor":"#0a2a33","scrollEnabled":false}}
+{"appId":"com.vascocanica.rooftopexpress","appName":"Rooftop Express","webDir":"www","backgroundColor":"#0a2a33","ios":{"contentInset":"never","backgroundColor":"#0a2a33","scrollEnabled":false},"android":{"backgroundColor":"#0a2a33"},"plugins":{"SystemBars":{"style":"DARK","initialViewportFitValueHint":"cover"}}}

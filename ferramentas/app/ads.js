@@ -1,7 +1,7 @@
 /* app: anúncios. Um a cada 3 jogos, nunca nos primeiros 10 níveis, e um vídeo opcional para continuar */
 const ADS=(()=>{
   /* a app diz se é a versão da App Store; nos testes usam-se os anúncios de teste da Google, para a conta não ser suspensa */
-  let LOJA=false;const APPID='6853532907',FULL=()=>LOJA?'ca-app-pub-1489921809971325/9481178157':'ca-app-pub-3940256099942544/4411468910',GIFT=()=>LOJA?'ca-app-pub-1489921809971325/8251856968':'ca-app-pub-3940256099942544/1712485313',EVERY=3,CALM=10;
+  let LOJA=false;const DROID=self.Capacitor?.getPlatform?.()==='android',APPID='6853532907',FULL=()=>DROID?'ca-app-pub-3940256099942544/1033173712':LOJA?'ca-app-pub-1489921809971325/9481178157':'ca-app-pub-3940256099942544/4411468910',GIFT=()=>DROID?'ca-app-pub-3940256099942544/5224354917':LOJA?'ca-app-pub-1489921809971325/8251856968':'ca-app-pub-3940256099942544/1712485313',EVERY=3,CALM=10;
   const TX={en:['Watch a video and carry on','Carry on with 1 life'],pt:['Ver um vídeo e continuar','Continuar com 1 vida'],es:['Ver un vídeo y continuar','Continuar con 1 vida'],fr:['Voir une vidéo et continuer','Continuer avec 1 vie'],ko:['동영상 보고 이어하기','목숨 1개로 이어하기'],ja:['動画を見て続ける','ライフ1で続ける'],zh:['看视频继续玩','用1条命继续']};
   const C_=self.Capacitor,on=!!C_?.nativePromise,call=(m,o={})=>C_.nativePromise('AdMob',m,o),hear=(e,f)=>C_.nativeCallback('AdMob','addListener',{eventName:e},f);
   const owned=()=>!!M.paid,gifted=()=>(M.adf||0)>Date.now(),paid=()=>owned()||gifted(),ready={full:false,gift:false};let allowed=false,busy=false,won=false,end=null,choice=false,heard=false,why='';
@@ -26,7 +26,7 @@ const ADS=(()=>{
     ko:['광고 제거','한 번만 결제하면 영구 적용됩니다. 게임마다 한 번 동영상 없이 이어할 수도 있습니다.','구매 복원','광고가 제거되었습니다. 감사합니다!','승인을 기다리는 중입니다. 승인되면 광고가 사라집니다.','구매가 완료되지 않았습니다. 다시 시도하세요.','이 Apple 계정에 구매 내역이 없습니다.','동영상과 광고 없이 계속하기'],
     ja:['広告を消す','一度の支払いでずっと有効。1ゲームに1回、動画なしで続けることもできます。','購入を復元','広告なしになりました。ありがとう！','承認待ちです。承認されると広告が消えます。','購入が完了しませんでした。もう一度お試しください。','このAppleアカウントに購入履歴がありません。','動画も広告もなしで続ける'],
     zh:['移除广告','一次付费，永久有效。每局还可免看视频继续一次。','恢复购买','广告已移除，谢谢！','等待批准。批准后广告将消失。','购买未完成，请重试。','此 Apple 账户没有购买记录。','无视频无广告继续玩']};
-  const shop=m=>C_.nativePromise('Compras',m,{}),bt=i=>(BUY[M.lang]||BUY.en)[i];let price='',said=0;
+  const shop=m=>C_.nativePromise('Compras',m,{}),bt=i=>{const x=(BUY[M.lang]||BUY.en)[i];return DROID?x.replace('Apple','Google'):x};let price='',said=0;
   const own=p=>{p=!!p;if(owned()===p)return;if(p)M.paid=true;else delete M.paid;keep();said=0;legal();offer();ensure()};
   const cost=async()=>{if(price||owned())return;try{price=(await shop('preco')).preco||'';legal();offer()}catch{}};
   /* versão nova do jogo: dizer que esta arrancou bem e procurar a próxima */
@@ -36,7 +36,7 @@ const ADS=(()=>{
   function store(q){let d=$('by');if(!d){d=document.createElement('div');d.id='by'}q.append(d);d.innerHTML=owned()?`<p class="ok">✓ ${bt(3)}</p>`:`${gifted()?`<p class="ok">✓ ${iv(4,till())}</p>`:''}${price?`<button class="go y" id="bb">${bt(0)} · ${price}</button><p>${bt(1)}</p><button id="br">${bt(2)}</button><p role="status">${said?bt(said):''}</p>`:''}<button class="go" id="bv">🎁 ${askf()}</button>`;if($('bv'))$('bv').onclick=pals;
     if($('bb'))$('bb').onclick=()=>deal('comprar',$('bb'));if($('br'))$('br').onclick=()=>deal('restaurar',$('br'))}
   /* convites: quem traz um amigo novo ganha dias sem anúncios quando ele chega ao nível 5; as contas são feitas no servidor */
-  const LINK=()=>LOJA?'https://apps.apple.com/app/id'+APPID:'https://rooftop-express.netlify.app';
+  const LINK=()=>LOJA&&DROID?'https://play.google.com/store/apps/details?id=com.vascocanica.rooftopexpress':LOJA?'https://apps.apple.com/app/id'+APPID:'https://rooftop-express.netlify.app';
   const INV={en:['Bring a new friend. When they finish 5 levels, you get 5 days without ads. Each extra friend gives you 2 more days, up to 14 a month.','Your friend made it!','{0} days without ads','Good company','No ads until {0}','Come play Rooftop Express with me!\n{1}\nThen add me with my friend code: {0}','Bring a new friend who finishes 5 levels. It doesn’t count towards Platinum.'],
     pt:['Traz um amigo novo. Quando ele acabar 5 níveis, ganhas 5 dias sem anúncios. Cada amigo a mais dá-te 2 dias, até 14 por mês.','O teu amigo chegou lá!','{0} dias sem anúncios','Bem acompanhado','Sem anúncios até {0}','Joga Rooftop Express comigo!\n{1}\nDepois adiciona-me com o meu código de amigo: {0}','Traz um amigo novo que acabe 5 níveis. Não conta para a Platina.'],
     es:['Trae a un amigo nuevo. Cuando termine 5 niveles, ganas 5 días sin anuncios. Cada amigo más te da 2 días, hasta 14 al mes.','¡Tu amigo lo ha logrado!','{0} días sin anuncios','Bien acompañado','Sin anuncios hasta el {0}','¡Juega a Rooftop Express conmigo!\n{1}\nLuego añádeme con mi código de amigo: {0}','Trae a un amigo nuevo que termine 5 niveles. No cuenta para el Platino.'],
@@ -75,3 +75,6 @@ daily=()=>{ADS.leave();ADS.between(0,d0)};
 {const p0=profile;profile=()=>{p0();if(view==='set'){ADS.legal();ADS.cost()}}}
 menu=()=>{if(ADS.busy)return;ADS.leave();h0()}}
 ADS.open_shop().then(ADS.start);self.ADS_=ADS;
+/* botão de voltar do Android: fecha o que estiver aberto, pausa o jogo ou recua uma página; no menu principal devolve false e sai */
+self.VOLTAR=()=>{if(ADS.busy)return true;const up=k=>!$(k).hidden;if(up('crd'))BOARD.shut();else if(up('case'))$('kx').click();else if(up('opt'))$('oclose').click();else if(S.mode==='play')show('pause');else if(S.mode==='pause')$('mgo').click();else if(S.mode!=='start')menu();else if(view==='home')return false;else if(!$('back').hidden)$('back').click();else{view='home';home()}return true};
+

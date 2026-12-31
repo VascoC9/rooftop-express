@@ -22,3 +22,27 @@ for x in v.get('included', []):
 print('  direitos', api('GET', f'v1/apps/{APP}')['data']['attributes'].get('contentRightsDeclaration'))
 for c in api('GET', f'v1/apps/{APP}/inAppPurchasesV2')['data']: print('  compra', c['attributes']['name'], c['attributes']['state'], c['id'])
 for r in (api('GET', f'v1/reviewSubmissions?filter[app]={APP}', mole=True) or {'data': []})['data']: print('  envio', r['id'], r['attributes'])
+if args[0] == 'enviar':
+    import base64, hashlib
+    from cryptography.fernet import Fernet
+    tel = Fernet(base64.urlsafe_b64encode(hashlib.sha256(os.environ['SELO'].strip().encode()).digest())).decrypt(os.environ['CONTACTO'].encode()).decode()
+    for x in (tel, tel.replace(' ', ''), tel.split(' ', 1)[-1]): print('::add-mask::' + x, flush=True)
+    d = next((x for x in v.get('included', []) if x['type'] == 'appStoreReviewDetails'), None) or (api('GET', f'v1/appStoreVersions/{V}/appStoreReviewDetail', mole=True) or {}).get('data')
+    q = {'contactFirstName': 'Vasco', 'contactLastName': 'Caniça', 'contactEmail': 'rooftop.express.game@gmail.com', 'contactPhone': tel, 'demoAccountRequired': False, 'notes': (
+        'No account is needed: tap Play to start. Sign in with Apple or Google is optional and only saves progress and friends.\n'
+        'Remove ads (one-time purchase): tap the gear icon at the top right of the main menu, then "Remove ads". "Restore purchase" is right below it.\n'
+        'Ads: an interstitial may appear between games after the first 10 levels; a rewarded video can be watched after losing, to continue once.\n'
+        'Leaderboards show a player name chosen by the user, checked by a filter. There is no chat. To delete the player and all its data: Profile, tap the player card, Delete my player.')}
+    if d: api('PATCH', f'v1/appStoreReviewDetails/{d["id"]}', {'data': {'type': 'appStoreReviewDetails', 'id': d['id'], 'attributes': q}})
+    else: api('POST', 'v1/appStoreReviewDetails', {'data': {'type': 'appStoreReviewDetails', 'attributes': q, 'relationships': {'appStoreVersion': {'data': {'type': 'appStoreVersions', 'id': V}}}}})
+    print('contacto e notas postos')
+    api('PATCH', f'v1/apps/{APP}', {'data': {'type': 'apps', 'id': APP, 'attributes': {'contentRightsDeclaration': 'DOES_NOT_USE_THIRD_PARTY_CONTENT'}}}); print('direitos postos')
+    S = next((r for r in api('GET', f'v1/reviewSubmissions?filter[app]={APP}')['data'] if r['attributes']['state'] == 'READY_FOR_REVIEW'), None) or api('POST', 'v1/reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'}, 'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})['data']
+    ja = len(api('GET', f'v1/reviewSubmissions/{S["id"]}/items')['data']); print('rascunho de envio', S['id'], 'com', ja, 'itens')
+    def junta(rel, tipo, i): return api('POST', 'v1/reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': S['id']}}, rel: {'data': {'type': tipo, 'id': i}}}}}, True)
+    C = api('GET', f'v1/apps/{APP}/inAppPurchasesV2')['data'][0]['id']; w = api('GET', f'v2/inAppPurchases/{C}/versions', mole=True); print('versões da compra', [(x['id'], x['attributes']) for x in (w or {}).get('data', [])])
+    ok = ja >= 2 or bool(junta('appStoreVersion', 'appStoreVersions', V) and w and w['data'] and junta('inAppPurchaseVersion', 'inAppPurchaseVersions', w['data'][0]['id']))
+    print('itens', len(api('GET', f'v1/reviewSubmissions/{S["id"]}/items')['data']))
+    if not ok: raise SystemExit('NÃO ENVIADO: falta juntar a app ou a compra')
+    r = api('PATCH', f'v1/reviewSubmissions/{S["id"]}', {'data': {'type': 'reviewSubmissions', 'id': S['id'], 'attributes': {'submitted': True}}})
+    print('ENVIADO', r['data']['attributes'])

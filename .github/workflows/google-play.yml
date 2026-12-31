@@ -1,0 +1,15 @@
+# Página do Google Play nas 7 línguas, ou só ver o que lá está
+name: Google Play
+on: { workflow_dispatch: { inputs: { o_que: { type: choice, options: [ver, linguas], default: ver } } } }
+permissions: { contents: read }
+jobs:
+  loja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pyjwt==2.10.1 cryptography==45.0.7 requests==2.32.4
+      - env: { CHAVE: '${{ secrets.GOOGLE_PLAY }}' }
+        run: |
+          test -n "$CHAVE" || { echo "Falta o segredo GOOGLE_PLAY"; exit 1; }
+          "$RUNNER_TEMP/v/bin/python" -u ferramentas/app/google_play.py ${{ inputs.o_que }}

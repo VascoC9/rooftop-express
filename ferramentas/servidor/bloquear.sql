@@ -1,0 +1,4 @@
+-- Bloquear jogadores e denunciar nomes (migração block_and_report). Resumo:
+-- private.mutes (a bloqueou b), private.reports (a denunciou o nome de b), players.hidden (nome trocado por "RX abc" após 3 denúncias de pessoas diferentes; volta ao normal quando muda de nome)
+-- public.mute(nm, yes), public.report(nm), public.muted(); board, day_board e add_friend respeitam os bloqueios
+-- Ver denúncias: select r.at, r.nick, count(*) over (partition by r.b, r.nick) as vezes, p.hidden from private.reports r join private.players p on p.id = r.b order by r.at desc;

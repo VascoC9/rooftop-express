@@ -36,5 +36,13 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci && npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew bundleRelease -Pnumero=${{ github.run_number }} -Ploja=${{ inputs.loja }} --console=plain
+      # A chave só existe neste passo, depois de compilar
+      - name: Assinar
+        env: { CHAVE: '${{ secrets.ANDROID_CHAVE }}' }
+        run: |
+          test -n "$CHAVE" || { echo "Falta o segredo ANDROID_CHAVE"; exit 1; }
+          umask 077; D=$(mktemp -d); echo -n "${CHAVE%%:*}" | base64 -d > $D/k.p12; echo -n "${CHAVE##*:}" | tr -d ' \r\n' > $D/s
+          jarsigner -keystore $D/k.p12 -storetype PKCS12 -storepass:file $D/s -sigalg SHA256withRSA -digestalg SHA-256 android/app/build/outputs/bundle/release/app-release.aab envio | tail -3
+          rm -rf $D; jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"; mkdir pronto; cp android/app/build/outputs/bundle/release/app-release.aab "pronto/Rooftop-Express-${{ github.run_number }}.aab"
       - uses: actions/upload-artifact@v4
-        with: { name: rooftop-express-android, path: app/android/app/build/outputs/bundle/release/app-release.aab, retention-days: 7 }
+        with: { name: rooftop-express-android, path: app/pronto/*.aab, retention-days: 7 }

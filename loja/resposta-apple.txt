@@ -1,0 +1,35 @@
+Hello,
+
+Thank you for reviewing Rooftop Express. The app is complete and ready for customers. Build 21 also adds clearer tools to block players and report names.
+
+1. SCREEN RECORDING
+Attached, captured on a physical iPhone. It starts with launching the app and shows a game, creating a player, Sign in with Apple, the leaderboard with Block player and Report name, the Remove ads purchase, and deleting the player.
+
+2. PURPOSE AND AUDIENCE
+Rooftop Express is a casual puzzle game for a general audience. It is not in the Kids Category. Players draw routes with a finger so that flying objects land safely without colliding. It offers short, relaxing games: 150 levels in 15 European cities, an endless mode, a daily challenge and short explanations of festivals. There is no gambling.
+
+3. HOW TO ACCESS THE FEATURES
+No login, credentials or sample files are needed. Open the app and tap Play.
+- Player (optional, for leaderboards and friends): Ranking tab > Sign in or create a player. Choose a name, or continue with Apple or Google to keep progress on other devices.
+- Delete the player and its data: Profile tab > tap the player card > Delete my player, then tap again to confirm.
+- User-generated content: the only content is the player name, which other players see. There is no chat, and no photos or messages. Names go through a word filter. Tap any player in the ranking to block that player or report the name. Blocked players disappear from the rankings and cannot send friend requests. Names reported by several players are hidden automatically. Blocked players are listed at the bottom of the Friends tab. Contact: rooftop.express.game@gmail.com
+
+4. EXTERNAL SERVICES
+- Supabase: database and sign-in for players, scores, friends and saved progress
+- Sign in with Apple and Google Sign-In: optional sign-in
+- Google AdMob, with Google's consent message: ads
+- Apple In-App Purchase (StoreKit): the only payment method
+- Cloudflare: hosts the privacy page and small updates to the game's web content (text, levels, fixes)
+The app has no AI services.
+
+5. REGIONAL DIFFERENCES
+The app works the same in all regions, in 7 languages. The only differences are the price currency and the ad consent message, shown where the law requires it.
+
+6. REGULATED INDUSTRY OR PROTECTED MATERIAL
+Not applicable. The game is not in a regulated industry and contains no protected third-party material.
+
+7. IN-APP PURCHASE
+One non-consumable purchase, "Remove ads". It permanently removes the ads between games and lets the player continue once per game without watching a video. It is in Options (gear icon) > Remove ads, with Restore purchase next to it. No levels or features are locked behind payment.
+
+Kind regards,
+Vasco Caniça

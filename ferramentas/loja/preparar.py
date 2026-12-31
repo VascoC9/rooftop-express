@@ -15,6 +15,8 @@ TV = api('GET', f'v1/apps/{APP}/appStoreVersions')['data']
 v = TV[0] if args[0] == 'ver' else next(x for x in TV if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')); V = v['id']
 if args[0] == 'build':
     b = api('GET', f'v1/builds?filter[app]={APP}&filter[version]={args[1]}')['data'][0]; print('build', b['attributes']['version'], b['attributes']['processingState'])
+    d = api('GET', f'v1/appStoreVersions/{V}/appStoreReviewDetail')['data']['id']; n = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../loja/resposta-apple.txt'), encoding='utf8').read()
+    api('PATCH', f'v1/appStoreReviewDetails/{d}', {'data': {'type': 'appStoreReviewDetails', 'id': d, 'attributes': {'notes': n}}}); print('notas atualizadas')
     api('PATCH', f'v1/appStoreVersions/{V}', {'data': {'type': 'appStoreVersions', 'id': V, 'attributes': {'releaseType': 'MANUAL'}, 'relationships': {'build': {'data': {'type': 'builds', 'id': b['id']}}}}})
 v = api('GET', f'v1/appStoreVersions/{V}?include=build,appStoreReviewDetail'); a = v['data']['attributes']
 print('versão', a['versionString'], a['appStoreState'], 'publicação', a['releaseType'])

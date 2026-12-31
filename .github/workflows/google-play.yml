@@ -1,6 +1,6 @@
 # Página do Google Play nas 7 línguas, ou só ver o que lá está
 name: Google Play
-on: { workflow_dispatch: { inputs: { o_que: { type: choice, options: [ver, linguas], default: ver } } } }
+on: { workflow_dispatch: { inputs: { o_que: { type: choice, options: [ver, linguas, ver-compra, compra], default: ver } } } }
 permissions: { contents: read }
 jobs:
   loja:

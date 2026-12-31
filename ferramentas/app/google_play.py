@@ -8,21 +8,25 @@ P = 'com.vascocanica.rooftopexpress'; A = f'https://androidpublisher.googleapis.
 L = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../loja/google'); k = json.loads(os.environ['CHAVE']); n = int(time.time())
 def certo(r):
     if r.status_code >= 300: sys.exit(f'{r.request.method} {r.url.split("?")[0][-90:]}: {r.status_code} {r.text[:600]}')
-    return r.json() if r.text else {}
+    return r.json() if r.text.strip() else {}
 t = certo(requests.post('https://oauth2.googleapis.com/token', data={'grant_type': 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'assertion': jwt.encode({'iss': k['client_email'], 'scope': 'https://www.googleapis.com/auth/androidpublisher', 'aud': 'https://oauth2.googleapis.com/token', 'iat': n, 'exp': n + 3000}, k['private_key'], algorithm='RS256')}))['access_token']
 s = requests.Session(); s.headers['Authorization'] = 'Bearer ' + t
 if sys.argv[1] in ('compra', 'ver-compra'):
     ID = P + '.semanuncios'
     if sys.argv[1] == 'compra':
         sys.path.insert(0, os.path.join(L, '../../ferramentas/loja')); from textos import T
-        G = {'ko': 'ko-KR', 'ja': 'ja-JP', 'zh-Hans': 'zh-CN'}; eu = {'priceMicros': '1990000', 'currency': 'EUR'}
-        b = {'packageName': P, 'sku': ID, 'status': 'active', 'purchaseType': 'managedUser', 'defaultLanguage': 'en-US', 'defaultPrice': eu, 'prices': {c: eu for c in 'PT ES FR IT DE IE BE NL AT FI GR LU SK SI EE LV LT CY MT HR'.split()},
-             'listings': {G.get(d['loc'], d['loc']): {'title': d['iap'][0][:55], 'description': d['iap'][1][:200]} for d in T.values()}}
-        r = s.post(A + '/inappproducts', params={'autoConvertMissingPrices': 'true'}, json=b); print(r.status_code, r.text[:500] if r.status_code >= 300 else 'criada')
-    r = s.get(A + '/inappproducts'); print(r.status_code)
-    for x in (r.json().get('inappproduct', []) if r.ok else []): print(x['sku'], x['status'], x['defaultPrice'], list(x['listings']), {c: x['prices'].get(c) for c in ('PT', 'US', 'GB', 'BR', 'JP', 'KR')}, len(x['prices']))
-    if not r.ok: print(r.text[:500])
-    r = s.get(A + '/oneTimeProducts'); print('novo', r.status_code, r.text[:1500]); sys.exit()
+        G = {'ko': 'ko-KR', 'ja': 'ja-JP', 'zh-Hans': 'zh-CN'}; eu = {'currencyCode': 'EUR', 'units': '1', 'nanos': 990000000}
+        # 1,99 € com IVA na zona euro; nos outros países, a Google converte
+        c = certo(s.post(A + '/pricing:convertRegionPrices', json={'price': {'currencyCode': 'EUR', 'units': '1', 'nanos': 620000000}})); R = c['regionVersion']['version']
+        reg = [{'regionCode': k, 'price': eu if x['price']['currencyCode'] == 'EUR' else x['price'], 'availability': 'AVAILABLE'} for k, x in c['convertedRegionPrices'].items()]; o = c['convertedOtherRegionsPrice']
+        b = {'packageName': P, 'productId': ID, 'listings': [{'languageCode': G.get(d['loc'], d['loc']), 'title': d['iap'][0][:55], 'description': d['iap'][1][:200]} for d in T.values()],
+             'purchaseOptions': [{'purchaseOptionId': 'comprar', 'buyOption': {'legacyCompatible': True, 'multiQuantityEnabled': False}, 'regionalPricingAndAvailabilityConfigs': reg, 'newRegionsConfig': {'usdPrice': o['usdPrice'], 'eurPrice': o['eurPrice'], 'availability': 'AVAILABLE'}}]}
+        certo(s.patch(f'{A}/onetimeproducts/{ID}', params={'updateMask': 'listings,purchaseOptions', 'regionsVersion.version': R, 'allowMissing': 'true'}, json=b)); print('compra criada', len(reg), 'países')
+        certo(s.post(f'{A}/oneTimeProducts/{ID}/purchaseOptions:batchUpdateStates', json={'requests': [{'activatePurchaseOptionRequest': {'packageName': P, 'productId': ID, 'purchaseOptionId': 'comprar'}}]})); print('ativada')
+    for x in certo(s.get(A + '/oneTimeProducts')).get('oneTimeProducts', []):
+        print(x['productId'], [(l['languageCode'], l['title']) for l in x['listings']])
+        for q in x['purchaseOptions']: print(q['purchaseOptionId'], q['state'], q.get('buyOption'), {r['regionCode']: r['price'] for r in q['regionalPricingAndAvailabilityConfigs'] if r['regionCode'] in ('PT', 'US', 'GB', 'BR', 'JP', 'KR', 'CH')}, len(q['regionalPricingAndAvailabilityConfigs']))
+    sys.exit()
 e = certo(s.post(A + '/edits', json={}))['id']; E, V = f'{A}/edits/{e}', f'{U}/edits/{e}'
 def fecha():
     r = s.post(E + ':commit')

@@ -27,12 +27,14 @@ const ADS=(()=>{
     ja:['広告を消す','一度の支払いでずっと有効。1ゲームに1回、動画なしで続けることもできます。','購入を復元','広告なしになりました。ありがとう！','承認待ちです。承認されると広告が消えます。','購入が完了しませんでした。もう一度お試しください。','このAppleアカウントに購入履歴がありません。','動画も広告もなしで続ける'],
     zh:['移除广告','一次付费，永久有效。每局还可免看视频继续一次。','恢复购买','广告已移除，谢谢！','等待批准。批准后广告将消失。','购买未完成，请重试。','此 Apple 账户没有购买记录。','无视频无广告继续玩']};
   const shop=m=>C_.nativePromise('Compras',m,{}),bt=i=>{const x=(BUY[M.lang]||BUY.en)[i];return DROID?x.replace('Apple','Google'):x};let price='',said=0;
-  const own=p=>{p=!!p;if(owned()===p)return;if(p)M.paid=true;else delete M.paid;keep();said=0;legal();offer();ensure()};
+  /* a compra é da conta do jogo (vai no progresso guardado). own = a loja deste telemóvel confirmou-a; só nesse caso, ou sem conta, um reembolso a tira */
+  self.SHOP=()=>setTimeout(()=>{said=0;legal();offer();ensure()});
+  const own=(p,asked)=>{if(p){if(asked)delete M.po;else if(M.po&&!M.paid)return;M.own=1;if(!M.paid){M.paid=true;M.goo&&BOARD.back()}}else{if(!M.paid||M.goo&&!M.own)return;delete M.paid;delete M.own;if(M.goo){M.rv=1;BOARD.back()}}delete(p?M:{}).rv;keep();SHOP()};
   const cost=async()=>{if(price||owned())return;try{price=(await shop('preco')).preco||'';legal();offer()}catch{}};
   /* versão nova do jogo: dizer que esta arrancou bem e procurar a próxima */
   async function hello(){if(!on)return;try{const z=await C_.nativePromise('Novidades','estado',{});LOJA=z.loja===true;self.TESTER=!LOJA;self.VER=z.build+' · '+z.n;setTimeout(()=>C_.nativePromise('Novidades','pronto',{}).catch(()=>{}),4000);if(view==='set')profile()}catch{}}
   async function open_shop(){await hello();if(!on)return;C_.nativeCallback('Compras','addListener',{eventName:'mudou'},d=>own(d?.paid));try{own((await shop('estado')).paid)}catch{}cost()}
-  const deal=async(m,b)=>{if(busy)return;busy=true;said=0;b.disabled=true;try{const z=await shop(m);if(m==='comprar'){if(z.fim==='ok')own(true);else if(z.fim==='espera')said=4}else if(z.paid)own(true);else said=6}catch(e){if(e?.code!=='cancel')said=5}b.disabled=false;busy=false;legal();offer()};
+  const deal=async(m,b)=>{if(busy)return;busy=true;said=0;b.disabled=true;try{const z=await shop(m);if(m==='comprar'){if(z.fim==='ok')own(true,1);else if(z.fim==='espera'){delete M.po;keep();said=4}}else if(z.paid)own(true,1);else said=6}catch(e){if(e?.code!=='cancel')said=5}b.disabled=false;busy=false;legal();offer()};
   function store(q){let d=$('by');if(!d){d=document.createElement('div');d.id='by'}q.append(d);d.innerHTML=owned()?`<p class="ok">✓ ${bt(3)}</p>`:`${gifted()?`<p class="ok">✓ ${iv(4,till())}</p>`:''}${price?`<button class="go y" id="bb">${bt(0)} · ${price}</button><p>${bt(1)}</p><button id="br">${bt(2)}</button><p role="status">${said?bt(said):''}</p>`:''}<button class="go" id="bv">🎁 ${askf()}</button>`;if($('bv'))$('bv').onclick=pals;
     if($('bb'))$('bb').onclick=()=>deal('comprar',$('bb'));if($('br'))$('br').onclick=()=>deal('restaurar',$('br'))}
   /* convites: quem traz um amigo novo ganha dias sem anúncios quando ele chega ao nível 5; as contas são feitas no servidor */

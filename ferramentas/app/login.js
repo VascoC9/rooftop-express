@@ -11,7 +11,7 @@
     }catch(e){if(gone(e))return;if(e?.code==='identity_already_exists'){edit('has:'+how);return}if(e?.status||e?.code){edit('gerr');return}throw e}
     await landed(old)}
   async function back(){if(NET&&M.goo)sync().then(()=>S.mode==='start'&&home()).catch(()=>{})}
-  function doors(why){const u=me(),z=$('gz');if(M.goo){z.innerHTML=`<p class="gk">✓ ${w(0)}</p><button class="alt" id="no">${t('gout')}</button>`;$('no').onclick=()=>busy($('no'),async()=>{await flush();if(await sync()!=='ok')throw 0;wipe()});return}
+  function doors(why){const u=me(),z=$('gz');if(M.goo){z.innerHTML=`<p class="gk">✓ ${w(0)}</p><button class="alt" id="no">${t('gout')}</button>`;$('no').onclick=()=>busy($('no'),async()=>{await flush();if(await sync()!=='ok')throw 0;wipe(1)});return}
     (async()=>{ways??=(await web('/auth/v1/settings'))?.external;if(ways&&self.Capacitor.getPlatform?.()==='android')ways.apple=false;const has=String(why||'').startsWith('has:')?why.slice(4):'';if(!z.isConnected||!(ways?.google||ways?.apple))return;
       const b=(k,c,x)=>ways[k]&&(!has||has===k)?`<button class="go ${c}" data-w="${k}">${has?t('gsw'):x}</button>`:'';
       z.innerHTML=`<p class="gk">${has?w(1):t('googp')}</p>${b('apple','k','\uF8FF '+w(2))}${b('google','w',t('goog'))}`;for(const q of z.querySelectorAll('button'))q.onclick=()=>busy(q,()=>enter(q.dataset.w,!has&&!!u.nick))})().catch(()=>{})}

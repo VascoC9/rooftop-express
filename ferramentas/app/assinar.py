@@ -10,13 +10,14 @@ from cryptography.x509.oid import NameOID
 
 KID, ISS, TEAM = (os.environ[k].strip() for k in ('KID', 'ISS', 'TEAM'))
 KEY = os.environ['CHAVE'].strip() + '\n'
+sys.stdout.reconfigure(line_buffering=True)
 BUNDLE = 'com.vascocanica.rooftopexpress'
 APP = os.path.abspath(sys.argv[1])
 T = os.path.join(os.environ['RUNNER_TEMP'], 'assinar'); os.makedirs(T, mode=0o700, exist_ok=True)
 f = lambda n: os.path.join(T, n)
 
-def run(*a, check=True, quiet=False):
-    p = subprocess.run(a, text=True, capture_output=True)
+def run(*a, check=True, quiet=False, limite=None):
+    p = subprocess.run(a, text=True, capture_output=True, timeout=limite)
     if p.returncode and check: raise SystemExit(f'falhou {a[0]} {a[1]}: {p.stderr[-1500:]}')
     return p
 
@@ -25,7 +26,7 @@ def api(method, path, body=None, soft=False):
     tok = jwt.encode({'iss': ISS, 'iat': now, 'exp': now + 600, 'aud': 'appstoreconnect-v1'}, KEY, 'ES256', {'kid': KID})
     q = urllib.request.Request('https://api.appstoreconnect.apple.com' + path, json.dumps(body).encode() if body else None, {'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json'}, method=method)
     try:
-        d = urllib.request.urlopen(q).read(); return json.loads(d) if d else None
+        d = urllib.request.urlopen(q, timeout=90).read(); return json.loads(d) if d else None
     except urllib.error.HTTPError as e:
         m = f'{method} {path}: {e.code} {e.read().decode()[:800]}'
         if soft: print(m); return None
@@ -73,11 +74,12 @@ try:
     subprocess.check_call(['zip', '-qry', f('app.ipa'), 'Payload'], cwd=f('i'))
     d = os.path.expanduser('~/.appstoreconnect/private_keys'); os.makedirs(d, exist_ok=True); kp = f'{d}/AuthKey_{KID}.p8'
     open(kp, 'w').write(KEY); os.chmod(kp, 0o600)
-    u = run('xcrun', 'altool', '--upload-app', '-f', f('app.ipa'), '-t', 'ios', '--apiKey', KID, '--apiIssuer', ISS, check=False)
+    u = run('xcrun', 'altool', '--upload-app', '-f', f('app.ipa'), '-t', 'ios', '--apiKey', KID, '--apiIssuer', ISS, check=False, limite=900)
     os.remove(kp); print((u.stdout + u.stderr)[-3500:])
     if u.returncode: raise SystemExit('ENVIO RECUSADO')
     print('ENVIADA')
 finally:
+    shutil.rmtree(os.path.expanduser('~/.appstoreconnect'), ignore_errors=True)
     if prof_id: api('DELETE', f'/v1/profiles/{prof_id}', soft=True)
     if cert_id: api('DELETE', f'/v1/certificates/{cert_id}', soft=True)
     run('security', 'delete-keychain', kc, check=False)

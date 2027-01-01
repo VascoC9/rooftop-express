@@ -49,3 +49,8 @@ if args[0] == 'enviar':
     if not ok: raise SystemExit('NÃO ENVIADO: falta juntar a app ou a compra')
     r = api('PATCH', f'v1/reviewSubmissions/{S["id"]}', {'data': {'type': 'reviewSubmissions', 'id': S['id'], 'attributes': {'submitted': True}}})
     print('ENVIADO', r['data']['attributes'])
+if args[0] == 'ver':
+    for g in (api('GET', f'v1/betaGroups?filter[app]={APP}', mole=True) or {'data': []})['data']:
+        q = g['attributes']; print('  grupo', q['name'], 'interno' if q['isInternalGroup'] else 'externo', 'link público' if q.get('publicLinkEnabled') else 'sem link', len(api('GET', f'v1/betaGroups/{g["id"]}/betaTesters?limit=200')['data']), 'pessoas', 'todas as builds' if q.get('hasAccessToAllBuilds') else '')
+        print('    builds', [b['attributes']['version'] for b in api('GET', f'v1/betaGroups/{g["id"]}/builds?limit=50')['data']])
+    for b in api('GET', f'v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=4&include=betaAppReviewSubmission,buildBetaDetail').get('included', []): print('   ', b['type'], {k: x for k, x in b['attributes'].items() if 'tate' in k})

@@ -12,6 +12,11 @@ def fix(s):
     r("wk tut sd fest'.split(' ')","wk tut sd fest paid'.split(' ')")
     r("  function merge(c){if(!c)return;","  function merge(c){if(!c)return;if(c.paid&&!M.paid&&!M.rv){M.paid=true;self.SHOP?.()}")
     r("return await rpc('put_save',{d:TEST?{...real,test:mine}:{...mine,...(test?{test}:{})}})","const z=await rpc('put_save',{d:TEST?{...real,test:mine}:{...mine,...(test?{test}:{})}});if(z==='ok'&&M.rv){delete M.rv;keep()}return z")
+    # o tempo enviado com a pontuação é o do jogo inteiro (S.T volta a zero em cada cidade do World Tour e o servidor recusava)
+    r("S.T+=dt;if(!L)weather","S.T+=dt;S.TT=(S.TT||0)+dt;if(!L)weather")
+    r("s:Math.ceil(S.T),","s:Math.ceil(S.TT||S.T),")
+    # uma vez: volta a enviar os recordes que o servidor possa ter recusado
+    r("keep()}}}const q=M.out?.day;","keep()}}}if(!M.ro){for(const m of['tour','may'])if(M.rec[m])await rpc('submit',{m,pts:M.rec[m],secs:0,old:true});M.ro=1;keep()}const q=M.out?.day;")
     return s
 if __name__=='__main__':
     for f in FILES:

@@ -791,7 +791,7 @@ function special(dt,R){
 const left=f=>{let x=f.x,y=f.y,d=0;for(const q of f.p){d+=Math.hypot(q.x-x,q.y-y);x=q.x;y=q.y}return d}; // caminho que falta
 const nap=f=>on('siesta')&&S.si.ph&&f.k===S.si.k&&f.s===1&&(f.in||f.land)&&f.x>22&&f.x<W-22; // dorme parado; os outros seguem
 function step(dt){
-  const R=rule(),L=S.tut;S.T+=dt;if(!L)weather(dt,R);if(!L||S.gf)present(L?0:dt);if(!L)special(dt,R);S.wait-=dt;if(R.soon&&S.wait>.4&&S.fl.every(f=>f.land&&f.p.length&&left(f)<75))S.wait=.4;for(const f of S.fl)if(f.in||(f.x>16&&f.x<W-16))f.seen=(f.seen||0)+dt;if(!L&&S.wait<=0&&S.fl.length<R.cap&&!flock()){S.wait=spawn()===false?.35:S.id<2?1.500:R.wait}
+  const R=rule(),L=S.tut;S.T+=dt;S.TT=(S.TT||0)+dt;if(!L)weather(dt,R);if(!L||S.gf)present(L?0:dt);if(!L)special(dt,R);S.wait-=dt;if(R.soon&&S.wait>.4&&S.fl.every(f=>f.land&&f.p.length&&left(f)<75))S.wait=.4;for(const f of S.fl)if(f.in||(f.x>16&&f.x<W-16))f.seen=(f.seen||0)+dt;if(!L&&S.wait<=0&&S.fl.length<R.cap&&!flock()){S.wait=spawn()===false?.35:S.id<2?1.500:R.wait}
   for(const f of S.fl){let go=C().fly[f.k].v*(L?2.600:R.m)*dt*(f.land?1.250:1)*(L?1:nap(f)?0:1);
     if(f.land&&f.p.length&&on('drift'))f.p.at(-1).x=tg[f.z].x;
     if(f.land&&shut(f.z)){const q=tg[f.z],d=Math.hypot(q.x-f.x,q.y-f.y);if(d<72&&d>24){f.s=1;if(!f.told){f.told=true;say(f.x,f.y-38,t(on('tide')&&!(on('smoke')&&S.sm.ph===2&&S.sm.i===f.z)?'flood':'smoky'))}continue}}
@@ -838,7 +838,7 @@ const dayBefore=(d,n=1)=>new Date(Date.parse(d)-n*864e5).toISOString().slice(0,1
 function streak(){if(!S.day||!S.score||(M.sk&&M.sk.d>=S.day))return;M.sk={n:M.sk?.d===dayBefore(S.day)?M.sk.n+1:1,d:S.day};M.skb=Math.max(M.skb||0,M.sk.n);const n=(M.sk.n-1)%7+1;if(n===7)setTimeout(award,1600);if(n===7&&noAds()&&!M.pl?.nick)M.adf=Math.max(M.adf||0,Date.now())+864e5;keep();
   setTimeout(()=>{if(!$('crd').hidden)return;BOARD.open(`<h2>${n===7?gt(3):gt(0,n)}</h2>${pips(n)}<p>${n===7?gt(noAds()?4:5):gt(noAds()?1:2)}</p><button class="go" id="nx">${t('close')}</button>`);if(n===7){[0,2,4,7].forEach((q,i)=>bell(SCALE[q%SCALE.length],i*.12))}},calm?0:900);if(n===7)setTimeout(()=>BOARD.live(true),6000)}
 /* guarda a pontuação para enviar */
-function stash(){const m=S.day?'day':S.may?'may':'tour',o=M.out?.[m];if(!(o&&o.p>=S.score&&!o.o&&o.d===S.day))(M.out??={})[m]={p:S.score,s:Math.ceil(S.T),d:S.day};keep()}
+function stash(){const m=S.day?'day':S.may?'may':'tour',o=M.out?.[m];if(!(o&&o.p>=S.score&&!o.o&&o.d===S.day))(M.out??={})[m]={p:S.score,s:Math.ceil(S.TT||S.T),d:S.day};keep()}
 function sign(){const e=$('ban');e.innerHTML=`<b>${t(C().id)}</b><span>${t(S.st===TOUR.length-1?'lastcity':'d'+C().id)}</span>`;e.hidden=false;clearTimeout(signT);signT=setTimeout(()=>e.hidden=true,3600)}
 const say=(x,y,s)=>fx.push({x,y,vx:0,vy:-16,l:1.500,s});
 let isNew=false;
@@ -950,7 +950,7 @@ const BOARD=(()=>{let kind='tour',who='friends',per='week',seq=0;const memo={};c
   const hold=j=>{if(!j?.access_token)throw Error('sem sessão');M.ses={a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in-60)*1000};if(j.user)M.goo=j.user.is_anonymous===false;keep();return M.ses.a};let wait_;
   const token=make=>wait_??=(async()=>{try{await null;if(M.ses){if(M.ses.x>Date.now())return M.ses.a;try{return hold(await web('/auth/v1/token?grant_type=refresh_token',{refresh_token:M.ses.r}))}catch(e){if(![400,401,403].includes(e.status))throw e;delete M.ses;delete M.goo;me().nick='';keep()}}return make?hold(await web('/auth/v1/signup',{data:{}})):null}finally{wait_=null}})();
   const rpc=async(f,a={},make)=>{const k=await token(make);return k?web('/rest/v1/rpc/'+f,a,k):null};
-  async function flush(){if(!NET||!M.ses||!me().nick)return;for(const m of['tour','may']){const q=M.out?.[m];if(q){await rpc('submit',{m,pts:q.p,secs:q.s,old:!!q.o});if(M.out[m]===q){delete M.out[m];keep()}}}const q=M.out?.day;if(q){if(q.d>=new Date(Date.now()-36e5).toISOString().slice(0,10))await rpc('day_submit',{d:q.d,pts:q.p,secs:q.s});if(M.out.day===q){delete M.out.day;keep()}}}
+  async function flush(){if(!NET||!M.ses||!me().nick)return;for(const m of['tour','may']){const q=M.out?.[m];if(q){await rpc('submit',{m,pts:q.p,secs:q.s,old:!!q.o});if(M.out[m]===q){delete M.out[m];keep()}}}if(!M.ro){for(const m of['tour','may'])if(M.rec[m])await rpc('submit',{m,pts:M.rec[m],secs:0,old:true});M.ro=1;keep()}const q=M.out?.day;if(q){if(q.d>=new Date(Date.now()-36e5).toISOString().slice(0,10))await rpc('day_submit',{d:q.d,pts:q.p,secs:q.s});if(M.out.day===q){delete M.out.day;keep()}}}
   /* ---------- progresso guardado na conta: junta sempre o melhor dos dois lados ---------- */
   const KEEP='done free cl best rec seen far op st tro wk tut sd fest paid'.split(' '),top_=(a,b)=>{const o={...a};for(const k in b||{})o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
   function merge(c){if(!c)return;if(c.paid&&!M.paid&&!M.rv){M.paid=true;self.SHOP?.()}for(const k of['done','free','best','rec','fest'])M[k]=top_(M[k],c[k]);for(const k of['cl','seen','op'])M[k]={...c[k],...M[k]};{const sr=M.st?.sr||0;M.st={...top_(M.st,c.st),sr}}M.far=Math.max(M.far||0,c.far||0);M.tut=M.tut||!!c.tut;M.sd=M.sd&&c.sd?Math.min(M.sd,c.sd):M.sd||c.sd||0;
